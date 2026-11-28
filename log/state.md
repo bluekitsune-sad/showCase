@@ -5,15 +5,15 @@ The checkpoint. Whoever ran last wrote it, and whoever runs next reads it **befo
 Rewrite this file. Never append to it. Only clear a state you wrote yourself — a reviewer that finds `status: idle` leaves it alone.
 
 ```
-status: reviewing
-role: reviewer
+status: idle
+role: -
 run: 46197881149
-item: P01-3-r1
-branch: opencode/review-46197881149-p01-3-r1
-phase: landing
-updated: 28 Nov 2026, 22:56 UTC
-next: commit verdict and land on work
-notes: only REVIEW.md entry with "Review: needed" is P01-3-r1; commit d870f82, landed d2f0c0e
+item: -
+branch: -
+phase: -
+updated: 28 Nov 2026, 22:57 UTC
+next: P01-3-r2 (decide sold-out matches under "All pieces" size/colour filters)
+notes: P01-3-r1 approved and landed on work at 19ddb49; review queue empty; P01-4b-r1 checkout 404 remains tracked separately
 ```
 
 **Fields**
