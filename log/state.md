@@ -10,10 +10,10 @@ role: builder
 run: 46197881149
 item: P01-3-r1
 branch: opencode/todo-46197881149-p01-3-r1
-phase: implementing
+phase: committed
 updated: 28 Nov 2026, 22:41 UTC
-next: extend src/proxy.ts to resolve product slugs and return 404 for unknown ones
-notes: collections 404 already handled by src/proxy.ts from P01-1-r1
+next: tick TODO and append REVIEW entry, then land
+notes: proxy resolves both collections and products; lint, typecheck, build and smoke pass
 ```
 
 **Fields**
