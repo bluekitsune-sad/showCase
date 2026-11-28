@@ -393,3 +393,9 @@ _No sessions logged yet._
 ## 28 Nov 2026, 14:22 UTC · reviewer · run 46152123973
 - Batch: 0 reviews — review queue empty; no entry marked "Review: needed".
 - Changed nothing except this log line. Next unchecked builder item: P01-3-r1.
+
+## 28 Nov 2026, 22:44 UTC · builder · run 46197881149
+- Batch: 1 item (P01-3-r1)
+- P01-3-r1 built, commit d870f82, handed to review: extended `src/proxy.ts` to resolve `/products/<slug>` and return a real 404 for an unknown product, matching the collection handling from P01-1-r1.
+- Ran npm ci, npm run db:setup, npm run lint, npm run typecheck, npm run build; production smoke on :3411 — /products/does-not-exist → 404, /products and /products/wool-overcoat (with and without query) → 200.
+- Landed on work. Next unchecked item: P01-3-r2.

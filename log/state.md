@@ -5,15 +5,15 @@ The checkpoint. Whoever ran last wrote it, and whoever runs next reads it **befo
 Rewrite this file. Never append to it. Only clear a state you wrote yourself — a reviewer that finds `status: idle` leaves it alone.
 
 ```
-status: building
-role: builder
+status: idle
+role: -
 run: 46197881149
-item: P01-3-r1
-branch: opencode/todo-46197881149-p01-3-r1
-phase: landing
-updated: 28 Nov 2026, 22:41 UTC
-next: land the branch on work, then session update
-notes: proxy resolves both collections and products; lint, typecheck, build and smoke pass
+item: -
+branch: -
+phase: -
+updated: 28 Nov 2026, 22:44 UTC
+next: P01-3-r2 (decide sold-out matches under "All pieces" size/colour filters)
+notes: P01-3-r1 handed to review and landed on work at d2f0c0e; review queue has one entry; P01-4b-r1 checkout 404 remains tracked separately
 ```
 
 **Fields**
