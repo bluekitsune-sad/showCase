@@ -5,15 +5,15 @@ The checkpoint. Whoever ran last wrote it, and whoever runs next reads it **befo
 Rewrite this file. Never append to it. Only clear a state you wrote yourself — a reviewer that finds `status: idle` leaves it alone.
 
 ```
-status: idle
-role: -
-run: 46087559950
-item: -
-branch: -
-phase: -
-updated: 28 Nov 2026, 00:32 UTC
-next: P01-3-r1 (return a real 404 for an unknown product slug)
-notes: P01-1-r1 approved and landed on work at 3f88266; review queue empty; products and checkout 404s remain tracked as P01-3-r1 and P01-4b-r1
+status: building
+role: builder
+run: 46197881149
+item: P01-3-r1
+branch: opencode/todo-46197881149-p01-3-r1
+phase: implementing
+updated: 28 Nov 2026, 22:41 UTC
+next: extend src/proxy.ts to resolve product slugs and return 404 for unknown ones
+notes: collections 404 already handled by src/proxy.ts from P01-1-r1
 ```
 
 **Fields**
