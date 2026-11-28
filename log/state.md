@@ -10,9 +10,9 @@ role: builder
 run: 46197881149
 item: P01-3-r1
 branch: opencode/todo-46197881149-p01-3-r1
-phase: committed
+phase: handoff-committed
 updated: 28 Nov 2026, 22:41 UTC
-next: tick TODO and append REVIEW entry, then land
+next: land the branch on work, then session update
 notes: proxy resolves both collections and products; lint, typecheck, build and smoke pass
 ```
 

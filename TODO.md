@@ -61,7 +61,7 @@ Only the builder writes `— review needed`. Only the reviewer writes `— revie
 - [x] `P01-6d` Accessibility pass: keyboard paths, focus states, form labels, landmarks, contrast and reduced-motion handling. — reviewed 2026-11-26
 - [x] `P01-6e` Finish the README case study with real screenshots and a check that every setup step matches the shipped code. — reviewed 2026-11-26
 - [x] `P01-1-r1` Return a real 404 status for an unknown collection slug; `/collections/<missing>` currently renders the not-found body with HTTP 200 after the dynamic shell streams. — reviewed 2026-11-28
-- [ ] `P01-3-r1` Return a real 404 status for an unknown product slug; `/products/<missing>` currently renders the not-found body with HTTP 200 after the dynamic shell streams.
+- [x] `P01-3-r1` Return a real 404 status for an unknown product slug; `/products/<missing>` currently renders the not-found body with HTTP 200 after the dynamic shell streams. — review needed
 - [ ] `P01-3-r2` Decide whether a size/colour filter under availability "All pieces" should include sold-out matches; `whereForFilters` currently requires `stock > 0` for either filter, which hides them.
 - [ ] `P01-4b-r1` Return a real 404 status for an unknown order number; `/checkout/<missing>` currently renders the not-found body with HTTP 200 after the dynamic shell streams (same root cause as `P01-3-r1`).
 - [x] `P01-5a-r1` Let a guest-checkout customer create an account: when `signUp` finds an existing customer with `passwordHash === null`, set the name and password hash on that row and sign in instead of returning "email already exists". — reviewed 2026-11-20

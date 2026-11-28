@@ -343,3 +343,14 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 
 - **Reviewed:** 2026-11-28
 - **Verdict notes:** Re-ran `npm ci`, `npm run db:setup`, `npm run lint`, `npm run typecheck`, `npm run build` in `projects/01-maison-store` — all pass; the build reports `ƒ Proxy (Middleware)` and keeps `/collections/[slug]` dynamic. Read `src/proxy.ts`: a Node-runtime proxy matches a single-segment `/collections/<slug>`, decodes the slug, checks `prisma.collection.findUnique`, passes known slugs (and their query strings) through, and rewrites unknown slugs to `/_not-found` with the search cleared. Production smoke on `npm run start` (:3577): `/collections` 200, `/collections/atelier-noir` 200, `/collections/atelier-noir?colour=Ink&availability=in-stock` 200, `/collections/does-not-exist` 404 with the "Page not found" body, `/collections/does-not-exist?x=1` 404; `/products` and `/` still 200. Only `src/proxy.ts` was added — no secrets, synthetic data, no `.github` or `LICENSE` changes, nothing outside the project; README untouched. No blocking findings. Non-blocking edge: a malformed percent-encoded slug (`decodeURIComponent` throws) falls through to the old streamed-200 not-found body; negligible and not worth a follow-up.
+
+### P01-3-r1 · round 1 — Return a real 404 for unknown product slugs
+
+- **Built:** 28 Nov 2026, 22:41 UTC
+- **Commit:** `d870f82` — P01-3-r1: return a real 404 for unknown product slugs
+- **Scope:** Extends the Node-runtime `src/proxy.ts` from `P01-1-r1` so it also resolves a single-segment `/products/<slug>` against the database and rewrites an unknown slug to the not-found route, giving a real 404 instead of the streamed 200; known product pages and their query strings are unchanged and the matcher now covers `/products/:path*` as well as `/collections/:path*`
+- **Checked by builder:** `npm ci`, `npm run db:setup` (seeded 4 collections, 24 products, 99 variants, 8 orders), `npm run lint`, `npm run typecheck`, `npm run build` — all pass; production smoke on `next start` (:3411) — `/products` 200, `/products/wool-overcoat` 200, `/products/wool-overcoat?size=M` 200, `/products/does-not-exist` 404, `/collections/atelier-noir` 200, `/collections/does-not-exist` 404
+- **Review:** needed
+
+- **Reviewed:** —
+- **Verdict notes:** —
