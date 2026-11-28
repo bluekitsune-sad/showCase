@@ -399,3 +399,9 @@ _No sessions logged yet._
 - P01-3-r1 built, commit d870f82, handed to review: extended `src/proxy.ts` to resolve `/products/<slug>` and return a real 404 for an unknown product, matching the collection handling from P01-1-r1.
 - Ran npm ci, npm run db:setup, npm run lint, npm run typecheck, npm run build; production smoke on :3411 — /products/does-not-exist → 404, /products and /products/wool-overcoat (with and without query) → 200.
 - Landed on work. Next unchecked item: P01-3-r2.
+
+## 28 Nov 2026, 22:55 UTC · reviewer · run 46197881149
+- Batch: 1 entry (P01-3-r1), limit 3; only real "Review: needed" entry in the queue (line 21 is the fenced template example)
+- Reviewed: P01-3-r1 approved — real 404 for unknown `/products/<slug>`; no follow-ups needed
+- Re-ran: npm ci, npm run db:setup, npm run lint, npm run typecheck, npm run build (all pass); production smoke on :3577 — /products, /products/wool-overcoat, /products/wool-overcoat?size=M, /collections/atelier-noir → 200; /products/does-not-exist, /products/does-not-exist?x=1, /collections/does-not-exist → 404 with "Page not found"; / → 200
+- Landed verdict on work. Next review: queue empty.
