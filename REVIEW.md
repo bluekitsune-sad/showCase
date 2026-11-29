@@ -354,3 +354,14 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 
 - **Reviewed:** 2026-11-28
 - **Verdict notes:** Re-ran `npm ci`, `npm run db:setup`, `npm run lint`, `npm run typecheck`, `npm run build` in `projects/01-maison-store` — all pass; the build lists `/products/[slug]` as dynamic and keeps `ƒ Proxy (Middleware)`. Read `src/proxy.ts`: the matcher now covers `/products/:path*` and `/collections/:path*`, a single-segment slug is decoded, resolved against `prisma.product` or `prisma.collection` by `slug`, and an unknown slug is rewritten to `/_not-found` with the search cleared. Production smoke on `npm run start` (:3577): `/` 200, `/products` 200, `/products/wool-overcoat` 200, `/products/wool-overcoat?size=M` 200, `/products/does-not-exist` 404 with the "Page not found" body, `/products/does-not-exist?x=1` 404, `/collections/atelier-noir` 200, `/collections/does-not-exist` 404. Only `src/proxy.ts` and the checkpoint were touched — no secrets, synthetic data, no `.github` or `LICENSE` changes, nothing outside the project; README untouched. No blocking findings. Same negligible non-blocking edge as P01-1-r1: a malformed percent-encoded slug falls through to the streamed not-found body; not worth a follow-up.
+
+### P01-3-r2 · round 1 — Include sold-out matches under All pieces
+
+- **Built:** 29 Nov 2026, 14:12 UTC
+- **Commit:** `bbbceb1` — P01-3-r2: include sold-out matches under All pieces
+- **Scope:** Resolve the availability semantics in `whereForFilters`: only the In stock option requires `stock > 0`, so a size/colour filter under All pieces now includes sold-out matches; README documents the behaviour.
+- **Checked by builder:** `npm ci`, `npm run db:generate`, `npm run lint`, `npm run typecheck`, `npm run build` — all pass; direct SQLite count on the seeded database shows size S moves from 11 to 13 products (the 2 sold-out matches now appear)
+- **Review:** needed
+
+- **Reviewed:** —
+- **Verdict notes:** —

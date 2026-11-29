@@ -10,10 +10,10 @@ role: builder
 run: 46270278129
 item: P01-3-r2
 branch: opencode/todo-46270278129-p01-3-r2
-phase: committed
-updated: 29 Nov 2026, 14:12 UTC
-next: tick P01-3-r2 in TODO, append REVIEW entry, commit handoff
-notes: All pieces now includes sold-out matches with size/colour; only In stock narrows by stock; lint/typecheck/build pass
+phase: handoff-committed
+updated: 29 Nov 2026, 14:13 UTC
+next: land opencode/todo-46270278129-p01-3-r2 on work
+notes: P01-3-r2 handed to review; All pieces now includes sold-out matches with size/colour; lint/typecheck/build pass
 ```
 
 **Fields**
