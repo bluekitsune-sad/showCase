@@ -10,10 +10,10 @@ role: builder
 run: 46270278129
 item: P01-3-r2
 branch: opencode/todo-46270278129-p01-3-r2
-phase: implementing
-updated: 29 Nov 2026, 13:59 UTC
-next: let "All pieces" size/colour filters include sold-out matches in whereForFilters
-notes: decision is to include sold-out pieces when availability is All pieces; only In stock narrows by stock
+phase: committed
+updated: 29 Nov 2026, 14:12 UTC
+next: tick P01-3-r2 in TODO, append REVIEW entry, commit handoff
+notes: All pieces now includes sold-out matches with size/colour; only In stock narrows by stock; lint/typecheck/build pass
 ```
 
 **Fields**

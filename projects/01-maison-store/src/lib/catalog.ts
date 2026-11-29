@@ -119,7 +119,7 @@ export function whereForFilters(
     const variant: Prisma.VariantWhereInput = {};
     if (filters.size) variant.size = filters.size;
     if (filters.colour) variant.colour = filters.colour;
-    if (filters.availability === "in-stock" || filters.size || filters.colour) {
+    if (filters.availability === "in-stock") {
       variant.stock = { gt: 0 };
     }
     if (Object.keys(variant).length > 0) {
