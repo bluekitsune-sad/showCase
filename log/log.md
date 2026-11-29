@@ -405,3 +405,9 @@ _No sessions logged yet._
 - Reviewed: P01-3-r1 approved — real 404 for unknown `/products/<slug>`; no follow-ups needed
 - Re-ran: npm ci, npm run db:setup, npm run lint, npm run typecheck, npm run build (all pass); production smoke on :3577 — /products, /products/wool-overcoat, /products/wool-overcoat?size=M, /collections/atelier-noir → 200; /products/does-not-exist, /products/does-not-exist?x=1, /collections/does-not-exist → 404 with "Page not found"; / → 200
 - Landed verdict on work. Next review: queue empty.
+
+## 29 Nov 2026, 14:01 UTC · builder · run 46270278129
+- Batch: 1 item (P01-3-r2)
+- P01-3-r2 built, commit bbbceb1, handed to review: decided All pieces includes sold-out matches under a size/colour filter; `whereForFilters` now requires `stock > 0` only for In stock, and the README documents it.
+- Ran npm ci, npm run db:generate, npm run lint, npm run typecheck, npm run build (all pass); seeded SQLite count shows size S moves from 11 to 13 products.
+- Landed on work (fast-forward to 8fc15b3). Next unchecked item: P01-4b-r1.

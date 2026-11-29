@@ -357,7 +357,7 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 
 ### P01-3-r2 · round 1 — Include sold-out matches under All pieces
 
-- **Built:** 29 Nov 2026, 14:12 UTC
+- **Built:** 29 Nov 2026, 14:01 UTC
 - **Commit:** `bbbceb1` — P01-3-r2: include sold-out matches under All pieces
 - **Scope:** Resolve the availability semantics in `whereForFilters`: only the In stock option requires `stock > 0`, so a size/colour filter under All pieces now includes sold-out matches; README documents the behaviour.
 - **Checked by builder:** `npm ci`, `npm run db:generate`, `npm run lint`, `npm run typecheck`, `npm run build` — all pass; direct SQLite count on the seeded database shows size S moves from 11 to 13 products (the 2 sold-out matches now appear)
