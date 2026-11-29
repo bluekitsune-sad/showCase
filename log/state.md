@@ -5,15 +5,15 @@ The checkpoint. Whoever ran last wrote it, and whoever runs next reads it **befo
 Rewrite this file. Never append to it. Only clear a state you wrote yourself — a reviewer that finds `status: idle` leaves it alone.
 
 ```
-status: idle
-role: -
-run: 46197881149
-item: -
-branch: -
-phase: -
-updated: 28 Nov 2026, 22:57 UTC
-next: P01-3-r2 (decide sold-out matches under "All pieces" size/colour filters)
-notes: P01-3-r1 approved and landed on work at 19ddb49; review queue empty; P01-4b-r1 checkout 404 remains tracked separately
+status: building
+role: builder
+run: 46270278129
+item: P01-3-r2
+branch: opencode/todo-46270278129-p01-3-r2
+phase: implementing
+updated: 29 Nov 2026, 13:59 UTC
+next: let "All pieces" size/colour filters include sold-out matches in whereForFilters
+notes: decision is to include sold-out pieces when availability is All pieces; only In stock narrows by stock
 ```
 
 **Fields**
