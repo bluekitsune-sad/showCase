@@ -411,3 +411,10 @@ _No sessions logged yet._
 - P01-3-r2 built, commit bbbceb1, handed to review: decided All pieces includes sold-out matches under a size/colour filter; `whereForFilters` now requires `stock > 0` only for In stock, and the README documents it.
 - Ran npm ci, npm run db:generate, npm run lint, npm run typecheck, npm run build (all pass); seeded SQLite count shows size S moves from 11 to 13 products.
 - Landed on work (fast-forward to 8fc15b3). Next unchecked item: P01-4b-r1.
+
+## 29 Nov 2026, 23:05 UTC · reviewer · run 46320832361
+- Batch: 1 entry (P01-3-r2), limit 3; the only real "Review: needed" entry (line 21 is the fenced template example)
+- Reviewed: P01-3-r2 approved — All pieces now includes sold-out matches under a size/colour filter; In stock still requires stock; README matches
+- Re-ran: npm ci, npm run db:setup (4 collections / 24 products / 99 variants / 8 orders), npm run lint, npm run typecheck, npm run build (all pass)
+- Verified count directly in prisma/dev.db: 13 products with size S, 11 with size S in stock, 2 sold-out-only — matches the claimed 11→13
+- Landed verdict on work. Next review: queue empty.

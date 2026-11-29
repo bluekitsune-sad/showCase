@@ -7,13 +7,13 @@ Rewrite this file. Never append to it. Only clear a state you wrote yourself —
 ```
 status: idle
 role: -
-run: 46270278129
+run: 46320832361
 item: -
 branch: -
 phase: -
-updated: 29 Nov 2026, 14:01 UTC
+updated: 29 Nov 2026, 23:05 UTC
 next: P01-4b-r1 (real 404 for an unknown order number)
-notes: P01-3-r2 handed to review and landed on work at 8fc15b3; review queue has one entry awaiting the reviewer
+notes: P01-3-r2 approved and landed; review queue empty
 ```
 
 **Fields**

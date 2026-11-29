@@ -361,7 +361,7 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 - **Commit:** `bbbceb1` — P01-3-r2: include sold-out matches under All pieces
 - **Scope:** Resolve the availability semantics in `whereForFilters`: only the In stock option requires `stock > 0`, so a size/colour filter under All pieces now includes sold-out matches; README documents the behaviour.
 - **Checked by builder:** `npm ci`, `npm run db:generate`, `npm run lint`, `npm run typecheck`, `npm run build` — all pass; direct SQLite count on the seeded database shows size S moves from 11 to 13 products (the 2 sold-out matches now appear)
-- **Review:** needed
+- **Review:** approved
 
-- **Reviewed:** —
-- **Verdict notes:** —
+- **Reviewed:** 2026-11-29
+- **Verdict notes:** Re-ran `npm ci`, `npm run db:setup` (seeded 4 collections, 24 products, 99 variants, 8 orders), `npm run lint`, `npm run typecheck`, `npm run build` in `projects/01-maison-store` — all pass; the build emits the catalogue and product routes. Read `src/lib/catalog.ts:92-131` and the README diff. The condition now sets `variant.stock = { gt: 0 }` only when `filters.availability === "in-stock"`, so a size/colour filter under the default "All pieces" includes sold-out matches while In stock still narrows to stocked variants; the separate `sold-out` branch (`variants: { none: { stock: { gt: 0 } } }`) is unchanged and still combines with the size/colour `some` filter. Verified the builder's count directly against `prisma/dev.db`: 13 products have a size-S variant, 11 have a size-S variant in stock, and exactly 2 are sold-out-only, matching the claimed 11→13 move. The README sentence at line 82 matches the code. Only `catalog.ts`, the README and the checkpoint were touched — no secrets, synthetic data, no `.github` or `LICENSE` changes, nothing outside the project, README voice clean. Approved, no findings.
