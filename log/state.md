@@ -5,15 +5,15 @@ The checkpoint. Whoever ran last wrote it, and whoever runs next reads it **befo
 Rewrite this file. Never append to it. Only clear a state you wrote yourself — a reviewer that finds `status: idle` leaves it alone.
 
 ```
-status: idle
-role: -
-run: 46320832361
-item: -
-branch: -
-phase: -
-updated: 29 Nov 2026, 23:05 UTC
-next: P01-4b-r1 (real 404 for an unknown order number)
-notes: P01-3-r2 approved and landed; review queue empty
+status: building
+role: builder
+run: 46464224877
+item: P01-4b-r1
+branch: opencode/todo-46464224877-p01-4b-r1
+phase: implementing
+updated: 30 Nov 2026, 16:39 UTC
+next: extend src/proxy.ts to 404 an unknown /checkout/<orderNumber>
+notes: same root cause as P01-3-r1; checkout order lookup by orderNumber
 ```
 
 **Fields**
