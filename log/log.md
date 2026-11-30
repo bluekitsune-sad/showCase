@@ -418,3 +418,9 @@ _No sessions logged yet._
 - Re-ran: npm ci, npm run db:setup (4 collections / 24 products / 99 variants / 8 orders), npm run lint, npm run typecheck, npm run build (all pass)
 - Verified count directly in prisma/dev.db: 13 products with size S, 11 with size S in stock, 2 sold-out-only — matches the claimed 11→13
 - Landed verdict on work. Next review: queue empty.
+
+## 30 Nov 2026, 16:44 UTC · builder · run 46464224877
+- Batch: 1 item (P01-4b-r1)
+- P01-4b-r1 built, commit f9017e8, handed to review: extended `src/proxy.ts` so an unknown `/checkout/<orderNumber>` resolves against the order table and rewrites to `/_not-found`, matching the collection and product fixes.
+- Ran npm ci, npm run db:setup, npm run lint, npm run typecheck, npm run build (all pass); production smoke on :3411 — `/checkout/MS-1001` 200, `/checkout/MS-9999` 404, `/checkout` 200.
+- Landed on work (fast-forward to c4c3f40). Next unchecked item: P07-1; P01-4b-r1 awaits review.
