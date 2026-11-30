@@ -365,3 +365,14 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 
 - **Reviewed:** 2026-11-29
 - **Verdict notes:** Re-ran `npm ci`, `npm run db:setup` (seeded 4 collections, 24 products, 99 variants, 8 orders), `npm run lint`, `npm run typecheck`, `npm run build` in `projects/01-maison-store` — all pass; the build emits the catalogue and product routes. Read `src/lib/catalog.ts:92-131` and the README diff. The condition now sets `variant.stock = { gt: 0 }` only when `filters.availability === "in-stock"`, so a size/colour filter under the default "All pieces" includes sold-out matches while In stock still narrows to stocked variants; the separate `sold-out` branch (`variants: { none: { stock: { gt: 0 } } }`) is unchanged and still combines with the size/colour `some` filter. Verified the builder's count directly against `prisma/dev.db`: 13 products have a size-S variant, 11 have a size-S variant in stock, and exactly 2 are sold-out-only, matching the claimed 11→13 move. The README sentence at line 82 matches the code. Only `catalog.ts`, the README and the checkpoint were touched — no secrets, synthetic data, no `.github` or `LICENSE` changes, nothing outside the project, README voice clean. Approved, no findings.
+
+### P01-4b-r1 · round 1 — Return a real 404 for unknown order numbers
+
+- **Built:** 30 Nov 2026, 16:43 UTC
+- **Commit:** `f9017e8` — P01-4b-r1: return a real 404 for unknown order numbers
+- **Scope:** Extends the Node-runtime `src/proxy.ts` from `P01-1-r1` and `P01-3-r1` so it also resolves a single-segment `/checkout/<orderNumber>` against the order table and rewrites an unknown order number to the not-found route, giving a real 404 instead of the streamed 200; `/checkout` itself and known confirmations are unchanged and the matcher now covers `/checkout/:path*` as well
+- **Checked by builder:** `npm ci`, `npm run db:setup` (seeded 4 collections, 24 products, 99 variants, 8 orders), `npm run lint`, `npm run typecheck`, `npm run build` — all pass; production smoke on `next start` (:3411) — `/checkout` 200, `/checkout/MS-1001` 200, `/checkout/MS-9999` 404
+- **Review:** needed
+
+- **Reviewed:** —
+- **Verdict notes:** —
