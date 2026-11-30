@@ -10,7 +10,7 @@ role: builder
 run: 46464224877
 item: P01-4b-r1
 branch: opencode/todo-46464224877-p01-4b-r1
-phase: handoff-committed
+phase: landing
 updated: 30 Nov 2026, 16:43 UTC
 next: merge the task branch into work and push
 notes: TODO ticked with review needed; REVIEW entry appended (f9017e8)
