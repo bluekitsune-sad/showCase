@@ -10,10 +10,10 @@ role: builder
 run: 46464224877
 item: P01-4b-r1
 branch: opencode/todo-46464224877-p01-4b-r1
-phase: implementing
-updated: 30 Nov 2026, 16:39 UTC
-next: extend src/proxy.ts to 404 an unknown /checkout/<orderNumber>
-notes: same root cause as P01-3-r1; checkout order lookup by orderNumber
+phase: committed
+updated: 30 Nov 2026, 16:43 UTC
+next: write handoff (tick TODO, append REVIEW entry), then land
+notes: proxy extended to /checkout/<orderNumber>; lint, typecheck, build pass; smoke: MS-1001 200, MS-9999 404
 ```
 
 **Fields**
