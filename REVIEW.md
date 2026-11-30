@@ -372,7 +372,7 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 - **Commit:** `f9017e8` — P01-4b-r1: return a real 404 for unknown order numbers
 - **Scope:** Extends the Node-runtime `src/proxy.ts` from `P01-1-r1` and `P01-3-r1` so it also resolves a single-segment `/checkout/<orderNumber>` against the order table and rewrites an unknown order number to the not-found route, giving a real 404 instead of the streamed 200; `/checkout` itself and known confirmations are unchanged and the matcher now covers `/checkout/:path*` as well
 - **Checked by builder:** `npm ci`, `npm run db:setup` (seeded 4 collections, 24 products, 99 variants, 8 orders), `npm run lint`, `npm run typecheck`, `npm run build` — all pass; production smoke on `next start` (:3411) — `/checkout` 200, `/checkout/MS-1001` 200, `/checkout/MS-9999` 404
-- **Review:** needed
+- **Review:** approved
 
-- **Reviewed:** —
-- **Verdict notes:** —
+- **Reviewed:** 2026-11-30
+- **Verdict notes:** Re-ran `npm ci`, `npm run db:setup` (4 collections, 24 products, 99 variants, 8 orders), `npm run lint`, `npm run typecheck`, `npm run build` — all pass. Production smoke on `next start` (:3411): `/checkout` 200, `/checkout/MS-1001` 200, `/checkout/MS-9999` 404. Diff matches scope: `src/proxy.ts` extends the section resolver to `checkout`, looks the segment up via `order.orderNumber`, and rewrites unknown numbers to `/_not-found`; matcher adds `/checkout/:path*` while the regex still ignores bare `/checkout`. Lookup field matches `[orderNumber]/page.tsx`. No findings.

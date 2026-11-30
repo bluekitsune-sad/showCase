@@ -63,7 +63,7 @@ Only the builder writes `— review needed`. Only the reviewer writes `— revie
 - [x] `P01-1-r1` Return a real 404 status for an unknown collection slug; `/collections/<missing>` currently renders the not-found body with HTTP 200 after the dynamic shell streams. — reviewed 2026-11-28
 - [x] `P01-3-r1` Return a real 404 status for an unknown product slug; `/products/<missing>` currently renders the not-found body with HTTP 200 after the dynamic shell streams. — reviewed 2026-11-28
 - [x] `P01-3-r2` Decide whether a size/colour filter under availability "All pieces" should include sold-out matches; `whereForFilters` currently requires `stock > 0` for either filter, which hides them. — reviewed 2026-11-29
-- [x] `P01-4b-r1` Return a real 404 status for an unknown order number; `/checkout/<missing>` currently renders the not-found body with HTTP 200 after the dynamic shell streams (same root cause as `P01-3-r1`). — review needed
+- [x] `P01-4b-r1` Return a real 404 status for an unknown order number; `/checkout/<missing>` currently renders the not-found body with HTTP 200 after the dynamic shell streams (same root cause as `P01-3-r1`). — reviewed 2026-11-30
 - [x] `P01-5a-r1` Let a guest-checkout customer create an account: when `signUp` finds an existing customer with `passwordHash === null`, set the name and password hash on that row and sign in instead of returning "email already exists". — reviewed 2026-11-20
 - [x] `P01-5a-r2` Stop shipping a usable session secret: when `AUTH_SECRET` is unset, generate a random per-process secret instead of falling back to the published `maison-demo-session-secret-change-me` constant. — reviewed 2026-11-20
 

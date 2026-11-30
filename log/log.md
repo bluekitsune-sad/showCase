@@ -424,3 +424,9 @@ _No sessions logged yet._
 - P01-4b-r1 built, commit f9017e8, handed to review: extended `src/proxy.ts` so an unknown `/checkout/<orderNumber>` resolves against the order table and rewrites to `/_not-found`, matching the collection and product fixes.
 - Ran npm ci, npm run db:setup, npm run lint, npm run typecheck, npm run build (all pass); production smoke on :3411 — `/checkout/MS-1001` 200, `/checkout/MS-9999` 404, `/checkout` 200.
 - Landed on work (fast-forward to c4c3f40). Next unchecked item: P07-1; P01-4b-r1 awaits review.
+
+## 30 Nov 2026, 16:45 UTC · reviewer · run 46464224877
+- Batch: 1 entry (P01-4b-r1), limit 3; queue otherwise empty
+- Reviewed: P01-4b-r1 approved — unknown `/checkout/<orderNumber>` now returns a real 404; known order and bare `/checkout` unchanged
+- Re-ran: npm ci, npm run db:setup (4 collections / 24 products / 99 variants / 8 orders), npm run lint, npm run typecheck, npm run build (all pass); production smoke on :3411 — `/checkout` 200, `/checkout/MS-1001` 200, `/checkout/MS-9999` 404
+- Landed verdict on work. Next review: queue empty.
