@@ -5,15 +5,15 @@ The checkpoint. Whoever ran last wrote it, and whoever runs next reads it **befo
 Rewrite this file. Never append to it. Only clear a state you wrote yourself — a reviewer that finds `status: idle` leaves it alone.
 
 ```
-status: reviewing
-role: reviewer
+status: idle
+role: -
 run: 46464224877
-item: P01-4b-r1
-branch: opencode/review-46464224877-p01-4b-r1
-phase: landing
-updated: 30 Nov 2026, 16:45 UTC
-next: commit verdict, push branch, merge to work
-notes: P01-4b-r1 approved; checks and smoke pass; queue empty afterward
+item: -
+branch: -
+phase: -
+updated: 30 Nov 2026, 16:46 UTC
+next: P07-1 (scaffold DocuMind)
+notes: review queue empty; P01-4b-r1 approved and landed
 ```
 
 **Fields**
