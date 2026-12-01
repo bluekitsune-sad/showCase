@@ -5,15 +5,15 @@ The checkpoint. Whoever ran last wrote it, and whoever runs next reads it **befo
 Rewrite this file. Never append to it. Only clear a state you wrote yourself — a reviewer that finds `status: idle` leaves it alone.
 
 ```
-status: idle
-role: -
-run: 46464224877
-item: -
-branch: -
-phase: -
-updated: 30 Nov 2026, 16:46 UTC
-next: P07-1 (scaffold DocuMind)
-notes: review queue empty; P01-4b-r1 approved and landed
+status: building
+role: builder
+run: 46599220359
+item: P07-1
+branch: opencode/todo-46599220359-documind
+phase: implementing
+updated: 1 Dec 2026, 07:35 UTC
+next: scaffold FastAPI api/ and Next.js web/ with health check, Makefile, .env.example
+notes: fresh item, no partial work
 ```
 
 **Fields**
