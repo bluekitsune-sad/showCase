@@ -436,3 +436,9 @@ _No sessions logged yet._
 - P07-1 built, commit 56e7627, handed to review: FastAPI `api/` with typed pydantic-settings and `/health`, Next.js `web/` reading-first shell with live API status, `Makefile`, `.env.example`, ruff config; project README setup notes and root status row updated to In progress.
 - Ran `ruff check .` (api), `/health` via FastAPI TestClient (200, status ok, mock mode), `npm run lint`, `npm run typecheck`, `npm run build` (web) — all pass. `pytest` deferred to P07-6; no tests exist yet.
 - Landed on work (fast-forward to 9a528c0). Next unchecked item: P07-2; P07-1 awaits review.
+
+## 1 December 2026, 08:00 UTC · reviewer · run 46599220359
+- Batch: 1 entry (P07-1), limit 3; queue otherwise empty
+- Reviewed: P07-1 approved — FastAPI scaffold with typed settings and `/health`, Next.js reading-first shell with three-state API status chip, `Makefile`, `.env.example`; README claims match the code
+- Re-ran: api `ruff check .` (pass), `GET /health` via FastAPI TestClient (200, status ok, mock mode); web `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=... npm run build` (all pass). `pytest` deferred to P07-6 as documented; no tests exist yet.
+- Landed verdict on work. Next review: queue empty.
