@@ -376,3 +376,14 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 
 - **Reviewed:** 2026-11-30
 - **Verdict notes:** Re-ran `npm ci`, `npm run db:setup` (4 collections, 24 products, 99 variants, 8 orders), `npm run lint`, `npm run typecheck`, `npm run build` — all pass. Production smoke on `next start` (:3411): `/checkout` 200, `/checkout/MS-1001` 200, `/checkout/MS-9999` 404. Diff matches scope: `src/proxy.ts` extends the section resolver to `checkout`, looks the segment up via `order.orderNumber`, and rewrites unknown numbers to `/_not-found`; matcher adds `/checkout/:path*` while the regex still ignores bare `/checkout`. Lookup field matches `[orderNumber]/page.tsx`. No findings.
+
+### P07-1 · round 1 — Scaffold DocuMind
+
+- **Built:** 1 Dec 2026, 07:39 UTC
+- **Commit:** `56e7627` — P07-1: scaffold DocuMind API and web shell
+- **Scope:** FastAPI `api/` with typed pydantic-settings config and `/health`; Next.js App Router `web/` with a reading-first landing shell and live API status chip; project `Makefile` (`make api`, `make web`, `make check`), `.env.example`, `.gitignore` and ruff config; project README setup and status updated, root README row moved to In progress
+- **Checked by builder:** `ruff check .` in `api/`; `/health` via FastAPI `TestClient` (HTTP 200, status ok, mock mode true, version 0.1.0); `npm run lint`, `npm run typecheck`, `npm run build` in `web/` — all pass. `pytest` not run: P07-6 adds the test suite and there are no tests yet.
+- **Review:** needed
+
+- **Reviewed:** —
+- **Verdict notes:** —

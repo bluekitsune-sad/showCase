@@ -10,10 +10,10 @@ role: builder
 run: 46599220359
 item: P07-1
 branch: opencode/todo-46599220359-documind
-phase: committed
-updated: 1 Dec 2026, 07:35 UTC
-next: tick TODO, append REVIEW entry, handoff commit
-notes: api and web checks pass
+phase: handoff-committed
+updated: 1 Dec 2026, 07:40 UTC
+next: merge task branch into work, then session log and README footer
+notes: api and web checks pass; P07-1 awaiting review
 ```
 
 **Fields**
