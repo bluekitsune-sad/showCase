@@ -430,3 +430,9 @@ _No sessions logged yet._
 - Reviewed: P01-4b-r1 approved — unknown `/checkout/<orderNumber>` now returns a real 404; known order and bare `/checkout` unchanged
 - Re-ran: npm ci, npm run db:setup (4 collections / 24 products / 99 variants / 8 orders), npm run lint, npm run typecheck, npm run build (all pass); production smoke on :3411 — `/checkout` 200, `/checkout/MS-1001` 200, `/checkout/MS-9999` 404
 - Landed verdict on work. Next review: queue empty.
+
+## 1 December 2026, 07:39 UTC · builder · run 46599220359
+- Batch: 1 item (P07-1)
+- P07-1 built, commit 56e7627, handed to review: FastAPI `api/` with typed pydantic-settings and `/health`, Next.js `web/` reading-first shell with live API status, `Makefile`, `.env.example`, ruff config; project README setup notes and root status row updated to In progress.
+- Ran `ruff check .` (api), `/health` via FastAPI TestClient (200, status ok, mock mode), `npm run lint`, `npm run typecheck`, `npm run build` (web) — all pass. `pytest` deferred to P07-6; no tests exist yet.
+- Landed on work (fast-forward to 9a528c0). Next unchecked item: P07-2; P07-1 awaits review.
