@@ -442,3 +442,6 @@ _No sessions logged yet._
 - Reviewed: P07-1 approved — FastAPI scaffold with typed settings and `/health`, Next.js reading-first shell with three-state API status chip, `Makefile`, `.env.example`; README claims match the code
 - Re-ran: api `ruff check .` (pass), `GET /health` via FastAPI TestClient (200, status ok, mock mode); web `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=... npm run build` (all pass). `pytest` deferred to P07-6 as documented; no tests exist yet.
 - Landed verdict on work. Next review: queue empty.
+
+## 2 December 2026, 14:50 UTC · reviewer · run 46901308024
+- Review queue empty: no `Review: needed` entries in REVIEW.md (line 21 is the fenced template example) — no checks run, no verdicts, nothing landed.
