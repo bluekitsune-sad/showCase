@@ -6,14 +6,14 @@ Rewrite this file. Never append to it. Only clear a state you wrote yourself —
 
 ```
 status: idle
-role: -
+role: reviewer
 run: 47349112697
-item: -
+item: P07-2
 branch: -
 phase: -
-updated: 4 Dec 2026, 14:11 UTC
+updated: 4 Dec 2026, 14:20 UTC
 next: P07-3 (document workspace)
-notes: P07-2 handed to review and landed on work
+notes: P07-2 approved and landed on work; queue empty
 ```
 
 **Fields**

@@ -453,3 +453,8 @@ _No sessions logged yet._
 - Batch: 1 item (limit 1)
 - P07-2 built, commit 0e31cc2, handed to review
 - Landed on work. Next unchecked item: P07-3.
+
+## 4 Dec 2026, 14:20 UTC · reviewer · run 47349112697
+- Reviewed: P07-2 approved (0 findings; two non-blocking notes)
+- Re-ran: `ruff check .`, `pytest -q` (5 passed), and an independent FastAPI `TestClient` smoke (seed 3, upload 201, 415/422 rejections, reindex 200, delete 204, 404s, health 200) in a clean venv
+- Landed verdict on work. Next review: queue empty.
