@@ -10,10 +10,10 @@ role: builder
 run: 47349112697
 item: P07-2
 branch: opencode/todo-47349112697-p07-2
-phase: handoff-committed
-updated: 4 Dec 2026, 14:09 UTC
+phase: landing
+updated: 4 Dec 2026, 14:10 UTC
 next: merge task branch into work and push
-notes: P07-2 handed to review
+notes: handoff committed; landing P07-2
 ```
 
 **Fields**
