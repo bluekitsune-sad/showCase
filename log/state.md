@@ -5,15 +5,15 @@ The checkpoint. Whoever ran last wrote it, and whoever runs next reads it **befo
 Rewrite this file. Never append to it. Only clear a state you wrote yourself — a reviewer that finds `status: idle` leaves it alone.
 
 ```
-status: building
-role: builder
+status: idle
+role: -
 run: 47349112697
-item: P07-2
-branch: opencode/todo-47349112697-p07-2
-phase: landing
-updated: 4 Dec 2026, 14:10 UTC
-next: merge task branch into work and push
-notes: handoff committed; landing P07-2
+item: -
+branch: -
+phase: -
+updated: 4 Dec 2026, 14:11 UTC
+next: P07-3 (document workspace)
+notes: P07-2 handed to review and landed on work
 ```
 
 **Fields**
