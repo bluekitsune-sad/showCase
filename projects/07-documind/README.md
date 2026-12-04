@@ -43,7 +43,7 @@ Seed: three sample documents (a research paper, a contract, a product manual) al
 
 ## What is built so far
 
-The service split and the reading-first shell are in place. The API exposes a typed settings object and a `/health` endpoint that reports its version, environment, embedding model and mock-mode status. The web app renders the product front page and checks that API on load, so a missing backend is visible instead of failing silently. Upload, extraction, indexing and cited answers are the next increments; this page does not pretend they already exist.
+The API ingests PDF, text and Markdown files with type and size checks, extracts text with `pypdf`, splits it into page-aware chunks with overlap, and stores a deterministic local embedding beside each chunk in SQLite. Uploaded documents, their chunk counts and a re-index endpoint live under `/documents`, and three synthetic sample documents are indexed on first start so the workspace has data to show. The web workspace, cited answers and study tools are the next increments; this page does not pretend they already exist.
 
 ## Run it locally
 
@@ -70,7 +70,7 @@ make api    # http://127.0.0.1:8000 — docs at /docs
 make web    # http://localhost:3000
 ```
 
-`make api` uses the Python on your `PATH`, so activate the virtual environment in that terminal first. The API and web apps both run without a key; the model provider defaults to the deterministic mock.
+`make api` uses the Python on your `PATH`, so activate the virtual environment in that terminal first. The first start creates `api/documind.db` and seeds the three sample documents. The API and web apps both run without a key; the model provider defaults to the deterministic mock.
 
 ## Screenshots
 
@@ -78,7 +78,7 @@ The scaffold opens on a reading-first landing page: a serif headline, a live API
 
 ## How it works (short architecture note)
 
-Two processes, one repository. `api/` is a FastAPI service with Pydantic settings; `web/` is a Next.js App Router front end that talks to it over `NEXT_PUBLIC_API_URL`. The planned retrieval pipeline is paragraph-aware chunking, local embeddings stored beside the source text in SQLite, cosine retrieval over the closest chunks, and an answer provider that must attach a page-plus-passage citation to every claim. The provider interface has a deterministic mock as its default so the demo needs no key and no spend.
+Two processes, one repository. `api/` is a FastAPI service with Pydantic settings; `web/` is a Next.js App Router front end that talks to it over `NEXT_PUBLIC_API_URL`. Uploads are validated by extension, media type and PDF magic bytes, then text is extracted page by page. Paragraph-aware chunking keeps page numbers for citations and carries a short overlap between chunks. Embeddings are a deterministic local hash vector (`local-hash-v1`), so the same text always yields the same vector with no model download or key. The planned retrieval step is cosine search over the closest chunks, followed by an answer provider that must attach a page-plus-passage citation to every claim; the provider interface has a deterministic mock as its default so the demo needs no key and no spend.
 
 ## What I left out, and why
 

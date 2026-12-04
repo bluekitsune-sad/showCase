@@ -10,10 +10,10 @@ role: builder
 run: 47349112697
 item: P07-2
 branch: opencode/todo-47349112697-p07-2
-phase: implementing
-updated: 4 Dec 2026, 14:04 UTC
-next: add SQLite store, extraction, chunking, embeddings and ingestion endpoints
-notes: P07-1 landed; building document ingestion
+phase: committed
+updated: 4 Dec 2026, 14:20 UTC
+next: tick TODO, append REVIEW entry and land on work
+notes: ingestion code and tests done; checks pass
 ```
 
 **Fields**

@@ -14,11 +14,17 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "DocuMind API"
-    api_version: str = "0.1.0"
+    api_version: str = "0.2.0"
     environment: str = "development"
     llm_provider: str = "mock"
     embedding_model: str = "local-hash-v1"
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    database_path: str = "documind.db"
+    max_upload_bytes: int = 15 * 1024 * 1024
+    chunk_size: int = 900
+    chunk_overlap: int = 150
+    embedding_dim: int = 256
+    seed_demo: bool = True
 
     @property
     def cors_origin_list(self) -> list[str]:
