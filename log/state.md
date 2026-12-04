@@ -10,10 +10,10 @@ role: builder
 run: 47349112697
 item: P07-2
 branch: opencode/todo-47349112697-p07-2
-phase: committed
-updated: 4 Dec 2026, 14:20 UTC
-next: tick TODO, append REVIEW entry and land on work
-notes: ingestion code and tests done; checks pass
+phase: handoff-committed
+updated: 4 Dec 2026, 14:09 UTC
+next: merge task branch into work and push
+notes: P07-2 handed to review
 ```
 
 **Fields**

@@ -387,3 +387,14 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 
 - **Reviewed:** 2026-12-01
 - **Verdict notes:** Re-ran the checks myself in `projects/07-documind`: created a venv and installed `api/requirements-dev.txt`, then `ruff check .` in `api/` — all checks pass; `GET /health` via FastAPI `TestClient` returned 200 with `status: ok`, `version: 0.1.0`, `environment: development`, `mock_mode: true`, `embedding_model: local-hash-v1` (only a benign Starlette/httpx TestClient deprecation warning under Python 3.14). In `web/`: `npm ci`, `npm run lint`, `npm run typecheck`, and `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` — all pass, build emits the static `/` and `/_not-found` routes. `pytest` not run because P07-6 adds the test suite and there are no tests yet; the builder said so honestly. Read the diff and files: `api/app/config.py` (typed pydantic-settings with `DOCUMIND_` prefix, `.env` file, `mock_mode` property), `api/app/main.py` (app factory, CORS restricted to the configured origins and `GET` only), `api/app/routers/health.py`, the `Makefile` (`make api`/`make web`/`make check`), `.env.example` (no secrets, provider defaults to mock), and the web shell (`page.tsx`, `health-status.tsx`, `layout.tsx`). The health chip renders all three states — checking, online (`role="status"`, `aria-live="polite"`) and offline with the `make api` hint — and the page uses `aria-labelledby`, labelled sections and a footer landmark. README "What is built so far" matches the code and does not claim upload/index/Q&A exist; the root README status row moved to In progress as expected. Voice clean (no agent/automation/commit talk). Only `README.md` (status row), `log/state.md`, and files under `projects/07-documind/` changed — no `.github`, no `LICENSE`, no secrets, synthetic data only. No findings.
+
+### P07-2 · round 1 — Document ingestion and local index
+
+- **Built:** 4 Dec 2026, 14:09 UTC
+- **Commit:** `0e31cc2` — P07-2: add document ingestion and local index
+- **Scope:** SQLite `Document`/`Chunk` store; PDF/TXT/Markdown upload with extension, media-type, magic-byte and 15 MB size checks; pypdf page extraction; paragraph-aware chunking with overlap and page numbers; deterministic `local-hash-v1` embeddings; upload/list/detail/delete/reindex endpoints; three synthetic seed documents indexed on first start
+- **Checked by builder:** `ruff check .` in `api/`; `pytest -q` (5 passed); `npm run lint`, `npm run typecheck`, `npm run build` in `web/`; FastAPI `TestClient` smoke covering seed (3 docs), upload (201), list, detail, reindex, unsupported type (415), delete (204) and missing document (404)
+- **Review:** needed
+
+- **Reviewed:** —
+- **Verdict notes:** —
