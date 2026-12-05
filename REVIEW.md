@@ -405,7 +405,7 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 - **Commit:** `dc2e119` — P07-3: build the document workspace
 - **Scope:** New `/workspace` route with a drag/browse upload panel (client-side type/size check, XHR progress, API error messages), document library with page and chunk counts plus status, per-document overview (pages, chunks, characters, size, first eight passages), inline delete confirmation, re-index, and empty/loading/offline/error states; home topbar links to the workspace and the README case study is updated
 - **Checked by builder:** `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` in `projects/07-documind/web` — all pass; build emits static `/` and `/workspace`
-- **Review:** needed
+- **Review:** approved
 
-- **Reviewed:** —
-- **Verdict notes:** —
+- **Reviewed:** 2026-12-05
+- **Verdict notes:** Read the `dc2e119` diff — `workspace.tsx`, `lib/api.ts`, the new `/workspace` page, the home topbar link and the README update. Re-ran `npm ci`, `npm run lint`, `npm run typecheck` and `npm run build` in `projects/07-documind/web`: all pass, and the build emits `/workspace`. Checked the client types against the P07-2 API contract (`ChunkSummary`, `DocumentSummary`, `DocumentDetail` in `api/app/schemas.py`) and the upload/reindex return types in `api/app/routers/documents.py`; the shapes match. The upload panel mirrors the API's accepted extensions and 15 MB cap, sends the file with XHR progress, surfaces API `detail` messages, and the list/detail panels each have loading skeletons, error-with-retry, empty and offline states. Delete uses an inline confirmation and re-selects a remaining document; re-index replaces the detail view and list row. No secrets, no real data, no `.github`/`LICENSE` changes, nothing outside the project and `log/state.md`; README voice is clean and does not claim cited answers or study tools exist. Approved, no blocking findings.
