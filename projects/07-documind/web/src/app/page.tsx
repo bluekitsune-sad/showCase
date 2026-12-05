@@ -11,7 +11,12 @@ export default function Home() {
         <Link className="wordmark" href="/">
           DocuMind
         </Link>
-        <p className="topbar__note">Local-first document reading</p>
+        <div className="topbar__right">
+          <p className="topbar__note">Local-first document reading</p>
+          <Link className="topbar__link" href="/workspace">
+            Open workspace
+          </Link>
+        </div>
       </header>
 
       <section className="hero" aria-labelledby="hero-title">

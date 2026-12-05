@@ -43,7 +43,7 @@ Seed: three sample documents (a research paper, a contract, a product manual) al
 
 ## What is built so far
 
-The API ingests PDF, text and Markdown files with type and size checks, extracts text with `pypdf`, splits it into page-aware chunks with overlap, and stores a deterministic local embedding beside each chunk in SQLite. Uploaded documents, their chunk counts and a re-index endpoint live under `/documents`, and three synthetic sample documents are indexed on first start so the workspace has data to show. The web workspace, cited answers and study tools are the next increments; this page does not pretend they already exist.
+The API ingests PDF, text and Markdown files with type and size checks, extracts text with `pypdf`, splits it into page-aware chunks with overlap, and stores a deterministic local embedding beside each chunk in SQLite. Uploaded documents, their chunk counts and a re-index endpoint live under `/documents`, and three synthetic sample documents are indexed on first start so the workspace has data to show. The web app opens on a reading-first landing page and a `/workspace` surface: upload a file with live progress, see the library with page and chunk counts, inspect the extracted passages of a document, re-index it, or delete it. Empty, loading, offline and error states cover a fresh library or an API that is not running. Cited answers and study tools are the next increments; this page does not pretend they already exist.
 
 ## Run it locally
 
@@ -75,6 +75,8 @@ make web    # http://localhost:3000
 ## Screenshots
 
 The scaffold opens on a reading-first landing page: a serif headline, a live API status chip, and a worked citation that shows what an answer with a source will look like. Below it, three steps describe the retrieval path. The page is responsive from 360 px and the status chip explains how to start the API if it is down.
+
+The workspace at `/workspace` pairs an upload panel (drag or browse, with a byte-size readout and upload progress) with the document library and a per-document overview of pages, chunks, status and the first indexed passages. Re-indexing and deletion happen in place, and the library explains itself when it is empty or the API is offline.
 
 ## How it works (short architecture note)
 
