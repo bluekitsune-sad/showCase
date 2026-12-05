@@ -398,3 +398,14 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 
 - **Reviewed:** 2026-12-04
 - **Verdict notes:** Re-ran the API checks myself in `projects/07-documind/api` with a clean venv (`pip install -r requirements-dev.txt`): `ruff check .` — all checks pass; `pytest -q` — 5 passed. Ran an independent `TestClient` smoke against a throwaway SQLite file: seed produced 3 documents; `GET /documents/<id>` returned 3 chunks over 3 pages; a Markdown upload returned 201 with 2 pages/chunks; PNG (415), blank text (422) and a fake `%PDF`-less PDF (422) were rejected; re-index returned 200, missing re-index 404, delete 204 and a follow-up read 404; `/health` 200. Read `db.py`, `services/ingestion.py`, `services/documents.py`, `routers/documents.py`, `schemas.py`, `config.py`, `main.py` and the tests. Correctness holds: extraction checks extension/media type/magic bytes, chunking respects `chunk_size` with overlap and keeps page numbers, embeddings are deterministic and normalised, and insert/chunk/reindex/delete all run inside one transaction with `PRAGMA foreign_keys = ON` so chunks cascade. Size caps, error mapping and validation are server-side; no secrets, no real data (synthetic samples), no `.github`/`LICENSE` changes, and only project files plus `log/state.md` were touched. The web app was not re-run because P07-2 did not modify `web/`. Approved, no blocking findings. Non-blocking notes: the 15 MB cap is checked after `await file.read()` buffers the whole upload, so a much larger body is read into memory before rejection (fine for a local demo, worth streaming later); and `_extract_text` drops blank form-feed pages, so page numbers in a text file with empty pages can shift relative to the original.
+
+### P07-3 · round 1 — Document workspace
+
+- **Built:** 5 Dec 2026, 23:04 UTC
+- **Commit:** `dc2e119` — P07-3: build the document workspace
+- **Scope:** New `/workspace` route with a drag/browse upload panel (client-side type/size check, XHR progress, API error messages), document library with page and chunk counts plus status, per-document overview (pages, chunks, characters, size, first eight passages), inline delete confirmation, re-index, and empty/loading/offline/error states; home topbar links to the workspace and the README case study is updated
+- **Checked by builder:** `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` in `projects/07-documind/web` — all pass; build emits static `/` and `/workspace`
+- **Review:** needed
+
+- **Reviewed:** —
+- **Verdict notes:** —
