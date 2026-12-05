@@ -458,3 +458,6 @@ _No sessions logged yet._
 - Reviewed: P07-2 approved (0 findings; two non-blocking notes)
 - Re-ran: `ruff check .`, `pytest -q` (5 passed), and an independent FastAPI `TestClient` smoke (seed 3, upload 201, 415/422 rejections, reindex 200, delete 204, 404s, health 200) in a clean venv
 - Landed verdict on work. Next review: queue empty.
+
+## 5 December 2026, 00:08 UTC · reviewer · run 47448509171
+- Review queue empty: no `Review: needed` entries in REVIEW.md (line 21 is the fenced template example) — no checks run, no verdicts, nothing landed.
