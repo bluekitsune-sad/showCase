@@ -464,3 +464,9 @@ _No sessions logged yet._
 
 ## 5 December 2026, 14:32 UTC · reviewer · run 47528348620
 - Review queue empty: no `Review: needed` entries in REVIEW.md (line 21 is the fenced template example) — no checks run, no verdicts, nothing landed.
+
+## 5 December 2026, 23:06 UTC · builder · run 47579647421
+- Batch: 1 item (limit 1)
+- P07-3 built, commit `dc2e119`, handed to review (`009bbe4` on work)
+- Verified in `projects/07-documind/web`: `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` — all pass
+- Landed on work. Next unchecked item: P07-4.
