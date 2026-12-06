@@ -476,3 +476,10 @@ _No sessions logged yet._
 - Re-ran: `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` in `projects/07-documind/web` — all pass; build emits `/workspace`
 - Checked workspace loading/empty/error/offline states, upload progress, delete confirmation, re-index, and client types against the P07-2 API contract
 - Landed verdict on work. Next review: queue empty.
+
+## 6 December 2026, 14:24 UTC · builder · run 47659520400
+- Batch: 1 item (limit 1)
+- P07-4 built, commit `b9fdfb9`, handed to review (`a8c6014` on work, merged)
+- Added cosine retrieval, mock/OpenAI provider interface, conversation history, and an `/ask` surface with inline citations and a source panel
+- Verified in `projects/07-documind`: `ruff check .`, `pytest -q` (7 passed), `npm run lint`, `npm run typecheck`, `npm run build` — all pass
+- Landed on work. Next unchecked item: P07-5.
