@@ -483,3 +483,9 @@ _No sessions logged yet._
 - Added cosine retrieval, mock/OpenAI provider interface, conversation history, and an `/ask` surface with inline citations and a source panel
 - Verified in `projects/07-documind`: `ruff check .`, `pytest -q` (7 passed), `npm run lint`, `npm run typecheck`, `npm run build` — all pass
 - Landed on work. Next unchecked item: P07-5.
+
+## 6 December 2026, 14:52 UTC · reviewer · run 47659520400
+- Reviewed: P07-4 approved (0 blocking findings)
+- Re-ran in `projects/07-documind/api`: `ruff check .`, `pytest -q` (7 passed); in `web/`: `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` — all pass, build emits `/ask`
+- Independent TestClient smoke: seed 3 docs, ask 201 with citations, follow-up appends (4 messages), list/get 200, unknown 404, blank question 422, delete 204 then 404
+- Landed verdict on work. Next review: queue empty.
