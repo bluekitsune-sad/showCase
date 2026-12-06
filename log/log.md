@@ -496,3 +496,10 @@ _No sessions logged yet._
 - Added deterministic study tools: summary, key points, Markdown notes, flashcards, persisted study sets, get/generate/export endpoints, and a `/study` surface with document picker, reveal-on-click cards, regenerate, export and empty/loading/error states
 - Verified in `projects/07-documind`: `ruff check .`, `pytest -q` (11 passed), `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` (emits `/study`); TestClient smoke for upload/generate/export/404
 - Landed on work. Next unchecked item: P07-6.
+
+## 6 December 2026, 23:17 UTC · reviewer · run 47714083570
+- Reviewed: P07-5 approved (0 blocking findings)
+- Re-ran in `projects/07-documind/api`: `ruff check .`, `pytest -q` (11 passed); in `web/`: `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` — all pass, build emits `/study`
+- Independent TestClient smoke: get-before-generation 404, generate 200 with summary/key points/notes/flashcards, export 200 `text/markdown` with attachment filename, unknown document 404 on get/generate/export; demo seed generates for all 3 sample documents
+- Non-blocking: export omits the notes/outline section shown on `/study`; corrected the README overclaim and tracked the fix as P07-5-r1
+- Landed verdict on work. Next review: queue empty.
