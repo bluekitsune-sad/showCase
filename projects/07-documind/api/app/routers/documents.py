@@ -2,10 +2,10 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, File, HTTPException, Response, UploadFile, status
 
-from app.schemas import DocumentDetail, DocumentSummary
-from app.services import documents
+from app.schemas import DocumentDetail, DocumentSummary, StudySet
+from app.services import documents, study
 from app.services.ingestion import EmptyDocument, IngestionError, UnsupportedFileType
 
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -70,3 +70,48 @@ def reindex_document(document_id: str) -> dict:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
         ) from exc
+
+
+@router.get("/{document_id}/study", response_model=StudySet)
+def get_study_set(document_id: str) -> dict:
+    try:
+        return study.get_study_set(document_id)
+    except study.StudyNotFound as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No study set has been generated for this document yet.",
+        ) from exc
+
+
+@router.post("/{document_id}/study", response_model=StudySet)
+def generate_study_set(document_id: str) -> dict:
+    try:
+        return study.generate_study_set(document_id)
+    except study.StudyNotFound as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Document not found."
+        ) from exc
+    except study.EmptyDocumentStudy as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
+        ) from exc
+
+
+@router.get("/{document_id}/study/export")
+def export_study_set(document_id: str) -> Response:
+    try:
+        filename, markdown = study.export_markdown(document_id)
+    except study.StudyNotFound as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Document not found."
+        ) from exc
+    except study.EmptyDocumentStudy as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
+        ) from exc
+
+    return Response(
+        content=markdown,
+        media_type="text/markdown; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )

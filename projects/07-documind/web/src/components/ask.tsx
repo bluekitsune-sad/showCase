@@ -338,6 +338,9 @@ export function Ask() {
           <Link className="topbar__link" href="/workspace">
             Workspace
           </Link>
+          <Link className="topbar__link" href="/study">
+            Study
+          </Link>
         </div>
       </header>
 

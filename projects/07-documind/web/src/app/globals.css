@@ -1243,3 +1243,152 @@ code {
     max-width: 100%;
   }
 }
+
+.study__grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) minmax(0, 2fr);
+  gap: 1.5rem;
+  align-items: start;
+  margin-top: 1.5rem;
+}
+
+.study__docs {
+  position: sticky;
+  top: 1rem;
+}
+
+.study__panel {
+  min-width: 0;
+}
+
+.study__content {
+  display: grid;
+  gap: 1.6rem;
+}
+
+.study__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.study__section {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.study__heading {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.study__summary {
+  margin: 0;
+  max-width: 66ch;
+  font-family: var(--serif);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.study__points {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.study__points li {
+  position: relative;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.study__points li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  background: var(--accent);
+}
+
+.study__notes {
+  margin: 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+.flashcards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.8rem;
+}
+
+.flashcard {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  background: var(--paper);
+}
+
+.flashcard__meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.flashcard__question {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.flashcard .button {
+  justify-self: start;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.72rem;
+}
+
+.flashcard__answer {
+  margin: 0;
+  padding-top: 0.55rem;
+  border-top: 1px dashed var(--line);
+  font-family: var(--serif);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 860px) {
+  .study__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .study__docs {
+    position: static;
+  }
+}

@@ -57,6 +57,17 @@ CREATE TABLE IF NOT EXISTS messages (
 );
 
 CREATE INDEX IF NOT EXISTS idx_messages_conversation ON messages(conversation_id, created_at);
+
+CREATE TABLE IF NOT EXISTS study_sets (
+    document_id TEXT PRIMARY KEY,
+    summary TEXT NOT NULL,
+    key_points TEXT NOT NULL,
+    notes TEXT NOT NULL,
+    flashcards TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE CASCADE
+);
 """
 
 

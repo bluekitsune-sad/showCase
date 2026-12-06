@@ -63,3 +63,21 @@ class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
     document_ids: list[str] = Field(default_factory=list)
     conversation_id: str | None = None
+
+
+class Flashcard(BaseModel):
+    id: str
+    question: str
+    answer: str
+    page: int
+
+
+class StudySet(BaseModel):
+    document_id: str
+    document_name: str
+    summary: str
+    key_points: list[str]
+    notes: str
+    flashcards: list[Flashcard]
+    created_at: str
+    updated_at: str

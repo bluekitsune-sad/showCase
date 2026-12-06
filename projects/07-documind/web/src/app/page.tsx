@@ -19,6 +19,9 @@ export default function Home() {
           <Link className="topbar__link" href="/ask">
             Ask documents
           </Link>
+          <Link className="topbar__link" href="/study">
+            Study
+          </Link>
         </div>
       </header>
 

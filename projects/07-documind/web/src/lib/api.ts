@@ -56,6 +56,24 @@ export type ConversationDetail = ConversationSummary & {
   messages: Message[];
 };
 
+export type Flashcard = {
+  id: string;
+  question: string;
+  answer: string;
+  page: number;
+};
+
+export type StudySet = {
+  document_id: string;
+  document_name: string;
+  summary: string;
+  key_points: string[];
+  notes: string;
+  flashcards: Flashcard[];
+  created_at: string;
+  updated_at: string;
+};
+
 export class ApiError extends Error {
   status: number;
 
@@ -144,6 +162,18 @@ export function askQuestion(
       conversation_id: conversationId,
     }),
   });
+}
+
+export function getStudySet(documentId: string): Promise<StudySet> {
+  return request<StudySet>(`/documents/${documentId}/study`);
+}
+
+export function generateStudySet(documentId: string): Promise<StudySet> {
+  return request<StudySet>(`/documents/${documentId}/study`, { method: "POST" });
+}
+
+export function studyExportUrl(documentId: string): string {
+  return `${apiUrl}/documents/${documentId}/study/export`;
 }
 
 export function uploadDocument(
