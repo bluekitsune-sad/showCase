@@ -489,3 +489,10 @@ _No sessions logged yet._
 - Re-ran in `projects/07-documind/api`: `ruff check .`, `pytest -q` (7 passed); in `web/`: `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` — all pass, build emits `/ask`
 - Independent TestClient smoke: seed 3 docs, ask 201 with citations, follow-up appends (4 messages), list/get 200, unknown 404, blank question 422, delete 204 then 404
 - Landed verdict on work. Next review: queue empty.
+
+## 6 December 2026, 23:11 UTC · builder · run 47714083570
+- Batch: 1 item (limit 1)
+- P07-5 built, commit `4f90bb6`, handed to review (`8ac13d4` on work, merged)
+- Added deterministic study tools: summary, key points, Markdown notes, flashcards, persisted study sets, get/generate/export endpoints, and a `/study` surface with document picker, reveal-on-click cards, regenerate, export and empty/loading/error states
+- Verified in `projects/07-documind`: `ruff check .`, `pytest -q` (11 passed), `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` (emits `/study`); TestClient smoke for upload/generate/export/404
+- Landed on work. Next unchecked item: P07-6.
