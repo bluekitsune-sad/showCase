@@ -1,6 +1,6 @@
-"""Response models for the document API."""
+"""Request and response models for the document and Q&A API."""
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class ChunkSummary(BaseModel):
@@ -26,3 +26,40 @@ class DocumentSummary(BaseModel):
 
 class DocumentDetail(DocumentSummary):
     chunks: list[ChunkSummary]
+
+
+class Citation(BaseModel):
+    index: int
+    chunk_id: str
+    document_id: str
+    document_name: str
+    page: int
+    quote: str
+    score: float
+
+
+class MessageOut(BaseModel):
+    id: str
+    role: str
+    content: str
+    citations: list[Citation]
+    created_at: str
+
+
+class ConversationSummary(BaseModel):
+    id: str
+    title: str
+    document_ids: list[str]
+    message_count: int
+    created_at: str
+    updated_at: str
+
+
+class ConversationDetail(ConversationSummary):
+    messages: list[MessageOut]
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=2000)
+    document_ids: list[str] = Field(default_factory=list)
+    conversation_id: str | None = None

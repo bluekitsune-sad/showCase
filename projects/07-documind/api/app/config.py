@@ -17,6 +17,11 @@ class Settings(BaseSettings):
     api_version: str = "0.2.0"
     environment: str = "development"
     llm_provider: str = "mock"
+    llm_api_key: str = ""
+    llm_base_url: str = "https://api.openai.com/v1"
+    llm_model: str = "gpt-4o-mini"
+    retrieval_top_k: int = 4
+    retrieval_min_score: float = 0.02
     embedding_model: str = "local-hash-v1"
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     database_path: str = "documind.db"

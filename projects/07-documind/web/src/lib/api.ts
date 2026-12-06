@@ -25,6 +25,37 @@ export type DocumentDetail = DocumentSummary & {
   chunks: ChunkSummary[];
 };
 
+export type Citation = {
+  index: number;
+  chunk_id: string;
+  document_id: string;
+  document_name: string;
+  page: number;
+  quote: string;
+  score: number;
+};
+
+export type Message = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  citations: Citation[];
+  created_at: string;
+};
+
+export type ConversationSummary = {
+  id: string;
+  title: string;
+  document_ids: string[];
+  message_count: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ConversationDetail = ConversationSummary & {
+  messages: Message[];
+};
+
 export class ApiError extends Error {
   status: number;
 
@@ -85,6 +116,34 @@ export function deleteDocument(documentId: string): Promise<void> {
 
 export function reindexDocument(documentId: string): Promise<DocumentDetail> {
   return request<DocumentDetail>(`/documents/${documentId}/reindex`, { method: "POST" });
+}
+
+export function listConversations(): Promise<ConversationSummary[]> {
+  return request<ConversationSummary[]>("/conversations");
+}
+
+export function getConversation(conversationId: string): Promise<ConversationDetail> {
+  return request<ConversationDetail>(`/conversations/${conversationId}`);
+}
+
+export function deleteConversation(conversationId: string): Promise<void> {
+  return request<void>(`/conversations/${conversationId}`, { method: "DELETE" });
+}
+
+export function askQuestion(
+  question: string,
+  documentIds: string[],
+  conversationId: string | null,
+): Promise<ConversationDetail> {
+  return request<ConversationDetail>("/conversations", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      question,
+      document_ids: documentIds,
+      conversation_id: conversationId,
+    }),
+  });
 }
 
 export function uploadDocument(

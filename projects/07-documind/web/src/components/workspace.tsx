@@ -283,6 +283,9 @@ export function Workspace() {
           <Link className="topbar__link" href="/">
             Home
           </Link>
+          <Link className="topbar__link" href="/ask">
+            Ask
+          </Link>
         </div>
       </header>
 

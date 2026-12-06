@@ -16,6 +16,9 @@ export default function Home() {
           <Link className="topbar__link" href="/workspace">
             Open workspace
           </Link>
+          <Link className="topbar__link" href="/ask">
+            Ask documents
+          </Link>
         </div>
       </header>
 

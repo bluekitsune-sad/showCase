@@ -43,7 +43,7 @@ Seed: three sample documents (a research paper, a contract, a product manual) al
 
 ## What is built so far
 
-The API ingests PDF, text and Markdown files with type and size checks, extracts text with `pypdf`, splits it into page-aware chunks with overlap, and stores a deterministic local embedding beside each chunk in SQLite. Uploaded documents, their chunk counts and a re-index endpoint live under `/documents`, and three synthetic sample documents are indexed on first start so the workspace has data to show. The web app opens on a reading-first landing page and a `/workspace` surface: upload a file with live progress, see the library with page and chunk counts, inspect the extracted passages of a document, re-index it, or delete it. Empty, loading, offline and error states cover a fresh library or an API that is not running. Cited answers and study tools are the next increments; this page does not pretend they already exist.
+The API ingests PDF, text and Markdown files with type and size checks, extracts text with `pypdf`, splits it into page-aware chunks with overlap, and stores a deterministic local embedding beside each chunk in SQLite. Uploaded documents, their chunk counts and a re-index endpoint live under `/documents`, and three synthetic sample documents are indexed on first start so the workspace has data to show. The Q&A layer adds cosine retrieval over the local index, an answer-provider interface whose default is a deterministic extractive mock, and conversation history in SQLite. The web app opens on a reading-first landing page and a `/workspace` surface: upload a file with live progress, see the library with page and chunk counts, inspect the extracted passages of a document, re-index it, or delete it. On `/ask` you choose all documents or a subset, ask a question, read an answer with inline citations, open the exact passage beside it, and return to past conversations. Empty, loading, offline and error states cover a fresh library, an empty history, or an API that is not running. Study tools are the next increment; this page does not pretend they already exist.
 
 ## Run it locally
 
@@ -70,7 +70,7 @@ make api    # http://127.0.0.1:8000 — docs at /docs
 make web    # http://localhost:3000
 ```
 
-`make api` uses the Python on your `PATH`, so activate the virtual environment in that terminal first. The first start creates `api/documind.db` and seeds the three sample documents. The API and web apps both run without a key; the model provider defaults to the deterministic mock.
+`make api` uses the Python on your `PATH`, so activate the virtual environment in that terminal first. The first start creates `api/documind.db` and seeds the three sample documents. The API and web apps both run without a key; the model provider defaults to the deterministic mock. To use an OpenAI-compatible provider instead, set `DOCUMIND_LLM_PROVIDER=openai` and `DOCUMIND_LLM_API_KEY` in `api/.env`.
 
 ## Screenshots
 
@@ -78,9 +78,11 @@ The scaffold opens on a reading-first landing page: a serif headline, a live API
 
 The workspace at `/workspace` pairs an upload panel (drag or browse, with a byte-size readout and upload progress) with the document library and a per-document overview of pages, chunks, status and the first indexed passages. Re-indexing and deletion happen in place, and the library explains itself when it is empty or the API is offline.
 
+The Q&A surface at `/ask` puts conversation history on the left, the conversation in the middle, and the selected source passage on the right. Numbered citations in an answer and the source chips below it both open the exact indexed passage with its document name and page, so a claim can be checked without leaving the page.
+
 ## How it works (short architecture note)
 
-Two processes, one repository. `api/` is a FastAPI service with Pydantic settings; `web/` is a Next.js App Router front end that talks to it over `NEXT_PUBLIC_API_URL`. Uploads are validated by extension, media type and PDF magic bytes, then text is extracted page by page. Paragraph-aware chunking keeps page numbers for citations and carries a short overlap between chunks. Embeddings are a deterministic local hash vector (`local-hash-v1`), so the same text always yields the same vector with no model download or key. The planned retrieval step is cosine search over the closest chunks, followed by an answer provider that must attach a page-plus-passage citation to every claim; the provider interface has a deterministic mock as its default so the demo needs no key and no spend.
+Two processes, one repository. `api/` is a FastAPI service with Pydantic settings; `web/` is a Next.js App Router front end that talks to it over `NEXT_PUBLIC_API_URL`. Uploads are validated by extension, media type and PDF magic bytes, then text is extracted page by page. Paragraph-aware chunking keeps page numbers for citations and carries a short overlap between chunks. Embeddings are a deterministic local hash vector (`local-hash-v1`), so the same text always yields the same vector with no model download or key. Retrieval is a cosine search over the closest chunks, scoped to all documents or a chosen subset. The answer-provider interface ships with a deterministic extractive mock that quotes the best-matching sentence and cites its passage, so the demo needs no key and no spend; setting `DOCUMIND_LLM_PROVIDER=openai` with a key switches to an OpenAI-compatible chat provider that is instructed to cite the same numbered passages. Conversations and messages are stored in SQLite with their citations, which is what makes history and source opening work after a reload.
 
 ## What I left out, and why
 
