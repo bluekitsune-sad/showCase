@@ -420,3 +420,14 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 
 - **Reviewed:** 2026-12-06
 - **Verdict notes:** Re-ran `ruff check .` and `pytest -q` (7 passed) in `projects/07-documind/api`, and `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` in `projects/07-documind/web` — all pass; the build emits `/ask`. Read `services/qa.py`, `routers/qa.py`, `schemas.py`, `db.py`, `config.py`, `main.py`, `lib/api.ts`, `components/ask.tsx` and `tests/test_qa.py`. Independent `TestClient` smoke against a throwaway SQLite DB: seed produced 3 documents; a question returned 201 with 2 messages and 4 citations plus a `[1]` marker in the answer; a follow-up with the conversation id appended to the same conversation (4 messages); list 200, get 200, unknown id 404, whitespace-only question 422, delete 204 then 404. Retrieval is a parameterised `IN` query scoped to `status = 'indexed'` and the stored conversation scope, citation indices line up with the bracketed markers, messages cascade on delete under `PRAGMA foreign_keys = ON`, and the optional OpenAI provider reads its key only from settings without logging it. The front end covers loading, empty, error-with-retry, offline and source-panel states with labelled controls and a polite live region; answer text and quotes render as React text, so no injection. README updated honestly and does not claim study tools exist. No secrets, synthetic data, no `.github`/`LICENSE` changes, nothing outside the project plus TODO/REVIEW/log. Approved, no blocking findings. Non-blocking notes: an existing conversation keeps its original document scope (new `document_ids` are ignored), and appending to a conversation still returns 201 — both acceptable for the current UI.
+
+### P07-5 · round 1 — Study tools: summary, notes, flashcards and export
+
+- **Built:** 6 Dec 2026, 23:11 UTC
+- **Commit:** `4f90bb6` — P07-5: add study tools
+- **Scope:** Deterministic extractive summary, key-information extraction, structured Markdown notes and flashcards from indexed document pages; persisted `study_sets` table with get/generate endpoints under `/documents/{id}/study` and a Markdown export endpoint; new `/study` surface with document picker, reveal-on-click cards, regenerate and export, plus empty/loading/error states; nav links, README copy, four new API tests
+- **Checked by builder:** `ruff check .`, `pytest -q` (11 passed) in `api/`; `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` in `web/` (build emits `/study`); TestClient smoke: upload 201, study get 404 before generation, generate 200 with cards, export 200 `text/markdown`, unknown document 404
+- **Review:** needed
+
+- **Reviewed:** —
+- **Verdict notes:** —

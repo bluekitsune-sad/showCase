@@ -73,7 +73,7 @@ Only the builder writes `— review needed`. Only the reviewer writes `— revie
 - [x] `P07-2` Build document ingestion: PDF and text upload with size and type validation, text extraction (pypdf), chunking with overlap, local embedding generation, and a persisted index in SQLite. — reviewed 2026-12-04
 - [x] `P07-3` Build the document workspace: upload panel, document list, per-document overview (pages, chunks, status), delete, and re-index, with progress and error states. — reviewed 2026-12-05
 - [x] `P07-4` Build cited Q&A: retrieval over the index, answer generation through a provider interface with a deterministic mock by default, inline citations that open the source passage, and conversation history. — reviewed 2026-12-06
-- [ ] `P07-5` Build study tools: document summary, key-information extraction, generated notes, flashcards, and export to Markdown.
+- [x] `P07-5` Build study tools: document summary, key-information extraction, generated notes, flashcards, and export to Markdown. — review needed
 - [ ] `P07-6` Add API tests with pytest, an evaluation fixture set for retrieval, a Dockerfile, and a README with architecture diagram, setup, and screenshots.
 
 ### 09 · SecureCheck — `projects/09-securecheck`
