@@ -409,3 +409,14 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 
 - **Reviewed:** 2026-12-05
 - **Verdict notes:** Read the `dc2e119` diff — `workspace.tsx`, `lib/api.ts`, the new `/workspace` page, the home topbar link and the README update. Re-ran `npm ci`, `npm run lint`, `npm run typecheck` and `npm run build` in `projects/07-documind/web`: all pass, and the build emits `/workspace`. Checked the client types against the P07-2 API contract (`ChunkSummary`, `DocumentSummary`, `DocumentDetail` in `api/app/schemas.py`) and the upload/reindex return types in `api/app/routers/documents.py`; the shapes match. The upload panel mirrors the API's accepted extensions and 15 MB cap, sends the file with XHR progress, surfaces API `detail` messages, and the list/detail panels each have loading skeletons, error-with-retry, empty and offline states. Delete uses an inline confirmation and re-selects a remaining document; re-index replaces the detail view and list row. No secrets, no real data, no `.github`/`LICENSE` changes, nothing outside the project and `log/state.md`; README voice is clean and does not claim cited answers or study tools exist. Approved, no blocking findings.
+
+### P07-4 · round 1 — Cited Q&A with conversation history
+
+- **Built:** 6 Dec 2026, 14:23 UTC
+- **Commit:** `b9fdfb9` — P07-4: build cited Q&A with conversation history
+- **Scope:** Cosine retrieval over indexed chunks with document scope; answer-provider interface with a deterministic extractive mock default and optional OpenAI-compatible provider; `/conversations` create/list/detail/delete endpoints with persisted messages and citations; `/ask` surface with history, inline citation buttons, source passage panel, scope picker, and empty/loading/error states; two API tests
+- **Checked by builder:** `ruff check .` and `pytest -q` (7 passed) in `api/`; `npm run lint`, `npm run typecheck`, `npm run build` in `web/` — all pass, build emits `/ask`
+- **Review:** needed
+
+- **Reviewed:** —
+- **Verdict notes:** —

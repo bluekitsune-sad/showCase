@@ -72,7 +72,7 @@ Only the builder writes `— review needed`. Only the reviewer writes `— revie
 - [x] `P07-1` Scaffold DocuMind in `projects/07-documind`: FastAPI service in `api/` with typed settings and health check, Next.js frontend in `web/`, `.env.example`, and a `Makefile` with `make api` / `make web`. — reviewed 2026-12-01
 - [x] `P07-2` Build document ingestion: PDF and text upload with size and type validation, text extraction (pypdf), chunking with overlap, local embedding generation, and a persisted index in SQLite. — reviewed 2026-12-04
 - [x] `P07-3` Build the document workspace: upload panel, document list, per-document overview (pages, chunks, status), delete, and re-index, with progress and error states. — reviewed 2026-12-05
-- [ ] `P07-4` Build cited Q&A: retrieval over the index, answer generation through a provider interface with a deterministic mock by default, inline citations that open the source passage, and conversation history.
+- [x] `P07-4` Build cited Q&A: retrieval over the index, answer generation through a provider interface with a deterministic mock by default, inline citations that open the source passage, and conversation history. — review needed
 - [ ] `P07-5` Build study tools: document summary, key-information extraction, generated notes, flashcards, and export to Markdown.
 - [ ] `P07-6` Add API tests with pytest, an evaluation fixture set for retrieval, a Dockerfile, and a README with architecture diagram, setup, and screenshots.
 
