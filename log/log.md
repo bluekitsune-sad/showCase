@@ -503,3 +503,9 @@ _No sessions logged yet._
 - Independent TestClient smoke: get-before-generation 404, generate 200 with summary/key points/notes/flashcards, export 200 `text/markdown` with attachment filename, unknown document 404 on get/generate/export; demo seed generates for all 3 sample documents
 - Non-blocking: export omits the notes/outline section shown on `/study`; corrected the README overclaim and tracked the fix as P07-5-r1
 - Landed verdict on work. Next review: queue empty.
+
+## 7 December 2026, 16:47 UTC · builder · run 47869795266
+- Batch: 1 item (P07-5-r1, redo of P07-5)
+- P07-5-r1 built, commit 0268940, handed to review: export now includes the notes/outline
+- Verified in `projects/07-documind/api`: `ruff check .` (all passed), `pytest -q` (11 passed); no web changes
+- Landed on work. Next unchecked item: P07-6.

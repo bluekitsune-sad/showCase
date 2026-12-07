@@ -3,13 +3,13 @@
 The checkpoint. Whoever ran last wrote it, and whoever runs next reads it **before doing anything else**. Rewrite this file, never append.
 
 ```
-status: building
-role: builder
-run: 47869795266
-item: P07-5-r1
-branch: opencode/todo-47869795266-p07-5-r1
-phase: handoff-committed
+status: idle
+role: -
+run: -
+item: -
+branch: -
+phase: -
 updated: 7 Dec 2026, 16:46 UTC
-next: land the branch on work
-notes: notes/outline now included in export; ruff and pytest pass
+next: P07-6 (pytest API tests, retrieval fixtures, Dockerfile, README)
+notes: P07-5-r1 landed on work; review requested
 ```
