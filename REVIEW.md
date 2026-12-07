@@ -431,3 +431,14 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 
 - **Reviewed:** 2026-12-06
 - **Verdict notes:** Re-ran `ruff check .` and `pytest -q` (11 passed) in `projects/07-documind/api`, and `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` in `web` — all pass; the build emits `/study`. Read `services/study.py`, `routers/documents.py`, `schemas.py`, `db.py`, `tests/test_study.py`, `lib/api.ts`, `components/study.tsx` and the CSS additions. Independent TestClient smoke on a throwaway SQLite DB: get-before-generation 404, generate 200 returning summary/key_points/notes/flashcards, export 200 `text/markdown` with an attachment filename, unknown document 404 on get/generate/export; with demo seeding on, all three sample documents generate a set (6 key points and 6 cards each). Generation is deterministic and extractive, persisted in `study_sets` with `ON DELETE CASCADE`, the export filename is sanitised before the `Content-Disposition` header, and the `/study` surface covers loading, empty, missing (generate prompt), error-with-retry, offline and reveal states with labelled controls plus `aria-pressed`/`aria-expanded`; the two-column grid collapses at 860 px. No secrets, synthetic data, no `.github`/`LICENSE` changes, nothing outside the project plus TODO/REVIEW/log; README voice is clean. Approved, no blocking findings. Non-blocking: the Markdown export omits the generated Notes/Outline section the page displays, so it is not literally the whole study set; recorded as `P07-5-r1`. I corrected the two README sentences that claimed the export contains the whole/same content to name what it actually contains (summary, key points, flashcards); the follow-up should add the notes and restore the fuller wording.
+
+### P07-5-r1 · round 1 — Include notes/outline in the study Markdown export
+
+- **Built:** 7 Dec 2026, 16:46 UTC
+- **Commit:** `0268940` — P07-5-r1: include notes in study export
+- **Scope:** `export_markdown` now appends the persisted notes/outline as a `Notes and outline` section with headings nested under it; test asserts the notes and outline appear in the export; README wording restored to say the export contains the whole study set
+- **Checked by builder:** `ruff check .` (all passed) and `pytest -q` (11 passed) in `projects/07-documind/api`; no web files changed
+- **Review:** needed
+
+- **Reviewed:** —
+- **Verdict notes:** —
