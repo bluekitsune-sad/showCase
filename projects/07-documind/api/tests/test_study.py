@@ -53,6 +53,9 @@ def test_export_markdown_contains_notes_and_cards(empty_index) -> None:
     assert "## Summary" in markdown
     assert "## Flashcards" in markdown
     assert "**Q:**" in markdown
+    assert "## Notes and outline" in markdown
+    assert "### Outline" in markdown
+    assert "#### Page 1" in markdown
 
 
 def test_missing_study_set_raises(empty_index) -> None:

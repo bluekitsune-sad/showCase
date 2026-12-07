@@ -224,6 +224,18 @@ def generate_study_set(document_id: str) -> dict[str, Any]:
     return get_study_set(document_id)
 
 
+def _export_notes(notes: str) -> str:
+    """Nest the stored notes under the export's own headings."""
+    lines: list[str] = []
+    for line in notes.strip().splitlines():
+        if line.startswith("# "):
+            continue  # drop the notes title; the export already has one
+        if line.startswith("##"):
+            line = "#" + line  # demote so it sits under "## Notes and outline"
+        lines.append(line)
+    return "\n".join(lines).strip()
+
+
 def export_markdown(document_id: str) -> tuple[str, str]:
     try:
         study = get_study_set(document_id)
@@ -236,6 +248,10 @@ def export_markdown(document_id: str) -> tuple[str, str]:
     lines.extend(["", "## Flashcards"])
     for card in study["flashcards"]:
         lines.extend(["", f"**Q:** {card['question']}", f"**A:** {card['answer']}"])
+
+    notes = _export_notes(study["notes"])
+    if notes:
+        lines.extend(["", "## Notes and outline", "", notes])
 
     safe_name = re.sub(r"[^A-Za-z0-9._-]+", "-", study["document_name"]).strip("-") or "document"
     filename = f"{safe_name}-study.md"
