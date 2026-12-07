@@ -438,7 +438,7 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 - **Commit:** `0268940` — P07-5-r1: include notes in study export
 - **Scope:** `export_markdown` now appends the persisted notes/outline as a `Notes and outline` section with headings nested under it; test asserts the notes and outline appear in the export; README wording restored to say the export contains the whole study set
 - **Checked by builder:** `ruff check .` (all passed) and `pytest -q` (11 passed) in `projects/07-documind/api`; no web files changed
-- **Review:** needed
+- **Review:** approved
 
-- **Reviewed:** —
-- **Verdict notes:** —
+- **Reviewed:** 2026-12-07
+- **Verdict notes:** Read the full diff (`git show 0268940`) — only `api/app/services/study.py`, `api/tests/test_study.py` and the two README sentences changed; nothing outside the project, no `.github`/`LICENSE` changes, no secrets, synthetic data. Re-ran in `projects/07-documind/api` from a clean venv: `ruff check .` (all passed) and `pytest -q` (11 passed). Verified `_export_notes` drops the notes title (`# Notes — …`), demotes `##`/`###` headings so they nest under `## Notes and outline`, and that `export_markdown` appends the persisted notes; the tests assert the `## Notes and outline`, `### Outline` and `#### Page 1` lines against a real ingested document. Confirmed the export now contains summary, key points, notes and flashcards, so the restored README wording is accurate and the README voice is clean. One cosmetic fix on the review branch: the export emitted notes after flashcards while `/study` shows notes before flashcards; I moved the notes section ahead of flashcards so the file order matches the page (commit on this branch, tests re-run after the edit, still 11 passed). No blocking findings.

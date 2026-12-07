@@ -245,13 +245,14 @@ def export_markdown(document_id: str) -> tuple[str, str]:
     lines = [f"# {study['document_name']} — study notes", "", "## Summary", study["summary"], ""]
     lines.append("## Key points")
     lines.extend(f"- {point}" for point in study["key_points"])
-    lines.extend(["", "## Flashcards"])
-    for card in study["flashcards"]:
-        lines.extend(["", f"**Q:** {card['question']}", f"**A:** {card['answer']}"])
 
     notes = _export_notes(study["notes"])
     if notes:
         lines.extend(["", "## Notes and outline", "", notes])
+
+    lines.extend(["", "## Flashcards"])
+    for card in study["flashcards"]:
+        lines.extend(["", f"**Q:** {card['question']}", f"**A:** {card['answer']}"])
 
     safe_name = re.sub(r"[^A-Za-z0-9._-]+", "-", study["document_name"]).strip("-") or "document"
     filename = f"{safe_name}-study.md"

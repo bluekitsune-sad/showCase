@@ -509,3 +509,9 @@ _No sessions logged yet._
 - P07-5-r1 built, commit 0268940, handed to review: export now includes the notes/outline
 - Verified in `projects/07-documind/api`: `ruff check .` (all passed), `pytest -q` (11 passed); no web changes
 - Landed on work. Next unchecked item: P07-6.
+
+## 7 December 2026, 17:05 UTC · reviewer · run 47869795266
+- Reviewed: P07-5-r1 approved
+- Re-ran in `projects/07-documind/api` from a clean venv: `ruff check .` (all passed), `pytest -q` (11 passed)
+- Checked export content/order against `/study`; cosmetic fix: moved notes ahead of flashcards in the export so order matches the page (tests re-run, 11 passed)
+- Landed verdict on work. Next review: queue empty.
