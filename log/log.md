@@ -522,3 +522,9 @@ _No sessions logged yet._
 - Verified in `projects/07-documind/api`: `ruff check .` clean, `pytest -q` 30 passed; `docker build` succeeded and a `/health` smoke request returned ok
 - Screenshots remain the existing per-surface flow descriptions; no browser capture available in this environment
 - Landed on work. Next unchecked item: P09-1.
+
+## 8 December 2026, 05:47 UTC · reviewer · run 47995163413
+- Reviewed: P07-6 approved
+- Re-ran in `projects/07-documind/api` from a clean venv: `pip install -r requirements-dev.txt`, `ruff check .` (all passed), `pytest -q` (30 passed, benign Starlette deprecation warnings)
+- `docker build` succeeded; `docker run` served `/health` 200 and `docker exec id -un` returned `documind` (non-root)
+- Verdicts landed on work. Next review: queue empty.

@@ -75,7 +75,7 @@ Only the builder writes `— review needed`. Only the reviewer writes `— revie
 - [x] `P07-4` Build cited Q&A: retrieval over the index, answer generation through a provider interface with a deterministic mock by default, inline citations that open the source passage, and conversation history. — reviewed 2026-12-06
 - [x] `P07-5` Build study tools: document summary, key-information extraction, generated notes, flashcards, and export to Markdown. — reviewed 2026-12-06
 - [x] `P07-5-r1` Include the generated notes/outline section in the Markdown study export so `/documents/{id}/study/export` matches the full study set shown on `/study`, then restore the fuller README wording. — reviewed 2026-12-07
-- [x] `P07-6` Add API tests with pytest, an evaluation fixture set for retrieval, a Dockerfile, and a README with architecture diagram, setup, and screenshots. — review needed
+- [x] `P07-6` Add API tests with pytest, an evaluation fixture set for retrieval, a Dockerfile, and a README with architecture diagram, setup, and screenshots. — reviewed 2026-12-08
 
 ### 09 · SecureCheck — `projects/09-securecheck`
 
