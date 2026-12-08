@@ -515,3 +515,10 @@ _No sessions logged yet._
 - Re-ran in `projects/07-documind/api` from a clean venv: `ruff check .` (all passed), `pytest -q` (11 passed)
 - Checked export content/order against `/study`; cosmetic fix: moved notes ahead of flashcards in the export so order matches the page (tests re-run, 11 passed)
 - Landed verdict on work. Next review: queue empty.
+
+## 8 December 2026, 05:42 UTC · builder · run 47995163413
+- Batch: 1 item (limit 1)
+- P07-6 built, commit de5bde9, handed to review: end-to-end endpoint pytest suite, retrieval evaluation fixture set, API Dockerfile with .dockerignore, README architecture diagram and Docker/test setup
+- Verified in `projects/07-documind/api`: `ruff check .` clean, `pytest -q` 30 passed; `docker build` succeeded and a `/health` smoke request returned ok
+- Screenshots remain the existing per-surface flow descriptions; no browser capture available in this environment
+- Landed on work. Next unchecked item: P09-1.
