@@ -8,8 +8,8 @@ role: builder
 run: 47995163413
 item: P07-6
 branch: opencode/todo-47995163413-p07-6
-phase: implementing
-updated: 8 Dec 2026, 05:37 UTC
-next: add API endpoint tests, retrieval eval fixtures, Dockerfile and README architecture/setup
-notes: P07-6 scope — pytest API tests, retrieval evaluation fixtures, Dockerfile, README diagram+setup
+phase: committed
+updated: 8 Dec 2026, 05:41 UTC
+next: handoff — tick P07-6 and append REVIEW entry
+notes: pytest 30 passed, ruff clean, docker build + /health smoke ok
 ```
