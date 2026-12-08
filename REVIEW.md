@@ -442,3 +442,14 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 
 - **Reviewed:** 2026-12-07
 - **Verdict notes:** Read the full diff (`git show 0268940`) — only `api/app/services/study.py`, `api/tests/test_study.py` and the two README sentences changed; nothing outside the project, no `.github`/`LICENSE` changes, no secrets, synthetic data. Re-ran in `projects/07-documind/api` from a clean venv: `ruff check .` (all passed) and `pytest -q` (11 passed). Verified `_export_notes` drops the notes title (`# Notes — …`), demotes `##`/`###` headings so they nest under `## Notes and outline`, and that `export_markdown` appends the persisted notes; the tests assert the `## Notes and outline`, `### Outline` and `#### Page 1` lines against a real ingested document. Confirmed the export now contains summary, key points, notes and flashcards, so the restored README wording is accurate and the README voice is clean. One cosmetic fix on the review branch: the export emitted notes after flashcards while `/study` shows notes before flashcards; I moved the notes section ahead of flashcards so the file order matches the page (commit on this branch, tests re-run after the edit, still 11 passed). No blocking findings.
+
+### P07-6 · round 1 — API tests, retrieval evaluation, Dockerfile and README
+
+- **Built:** 8 Dec 2026, 05:41 UTC
+- **Commit:** `de5bde9` — P07-6: add API tests, retrieval eval, Dockerfile and docs
+- **Scope:** End-to-end pytest coverage of every HTTP endpoint against a temporary SQLite database; retrieval evaluation fixture set (5 synthetic documents, 6 questions) with a recall-at-3 test and document-scope test; API Dockerfile (non-root, healthcheck, `/data` volume) with `.dockerignore`; README architecture diagram, Docker run steps and test instructions. Screenshots remain the existing per-surface flow descriptions because no browser capture is available in this environment.
+- **Checked by builder:** `pytest -q` (30 passed) and `ruff check .` in `projects/07-documind/api`; `docker build` and a `/health` smoke request against the running image
+- **Review:** needed
+
+- **Reviewed:** —
+- **Verdict notes:** —
