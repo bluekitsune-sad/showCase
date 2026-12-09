@@ -69,7 +69,7 @@ This repository is my working portfolio. Each entry is a self-contained product 
 | 06 | [FieldForce](projects/06-fieldforce) | Businesses | Planned |
 | 07 | [DocuMind](projects/07-documind) | Individuals & customers | In progress |
 | 08 | [Enterprise Intelligence Hub](projects/08-enterprise-intelligence-hub) | Businesses | Planned |
-| 09 | [SecureCheck](projects/09-securecheck) | Individuals & customers | Planned |
+| 09 | [SecureCheck](projects/09-securecheck) | Individuals & customers | In progress |
 | 10 | [CyberOps Command Center](projects/10-cyberops-command-center) | Businesses | Planned |
 | 11 | [StorySpace](projects/11-storyspace) | Individuals & customers | Planned |
 | 12 | [SimuWorks](projects/12-simuworks) | Businesses | Planned |

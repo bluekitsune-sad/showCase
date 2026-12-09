@@ -3,7 +3,7 @@
 **Category:** 5 — I need cybersecurity help
 **Built for:** Website owners, freelancers, startups and small businesses
 **Label:** For individuals & customers
-**Status:** Planned
+**Status:** In progress
 **Folder:** `projects/09-securecheck`
 **Stack:** Python 3.11 · FastAPI · Next.js · TypeScript · passive OWASP checks
 
@@ -16,6 +16,17 @@ A small business owner has no idea whether their site is configured safely. Ente
 - Prove you control a domain, then run a passive assessment.
 - Read a graded report: TLS, headers, cookies, DNS, dependency risk — each with severity and a fix.
 - Download a PDF you could hand to a client.
+
+## Acceptable use
+
+SecureCheck exists to help people check their own property. Use it only on a domain you own, or on a domain you have explicit written permission to assess.
+
+- Every target must pass an ownership challenge — a DNS TXT record or a file served from the domain — before any check runs.
+- The API refuses to scan a target that has not been verified. The block is server-side truth, not a hidden button.
+- The tool performs passive inspection only. It does not exploit, fuzz, brute-force, guess credentials, or scan logged-in areas.
+- Scanning a third party without permission may be unlawful where you live and is outside the intent of this project.
+
+If you find a problem with someone else's site, report it to them privately rather than pointing this tool at it.
 
 ## Scope
 
@@ -42,6 +53,25 @@ A small business owner has no idea whether their site is configured safely. Ente
 
 Seed: three verified demo targets with completed scans, one unverified target to demonstrate the block, and a small dependency file with known advisories.
 
+## Run it locally
+
+The repository has two apps: `api/` (FastAPI) and `web/` (Next.js). Both run without a key; the explainer defaults to a deterministic mock.
+
+```bash
+cd projects/09-securecheck
+python -m venv .venv && source .venv/bin/activate
+pip install -r api/requirements-dev.txt
+cp .env.example api/.env
+cp .env.example web/.env.local
+
+make api    # http://127.0.0.1:8000 — docs at /docs
+make web    # http://localhost:3000
+```
+
+Run the checks with `make check`, which runs `ruff check .` and `pytest` in `api/`, then `npm run lint` and `npm run typecheck` in `web/`. The web app installs with `npm install` in `web/` the first time.
+
+To use an OpenAI-compatible explainer instead of the mock, set `SECURECHECK_AI_PROVIDER=openai` and `SECURECHECK_AI_API_KEY` in `api/.env`. The mock needs no key and makes no network call.
+
 ## Definition of done
 
 - `make api` and `make web` start from a clean clone
@@ -51,8 +81,20 @@ Seed: three verified demo targets with completed scans, one unverified target to
 - Report is readable by a non-technical owner
 - README states acceptable use clearly
 
+## How it works
+
+The FastAPI service owns verification state and scan results in SQLite; the Next.js app is a thin reading surface over that API. Verification tokens and target ownership are never trusted from the client, and a scan is refused unless the target row is marked verified on the server. Checks are designed to time out and fail soft, so one slow endpoint cannot stall a whole assessment. Findings are graded and scored once, then explained one at a time by the provider interface — mock by default.
+
+## What I left out, and why
+
+Exploitation, fuzzing and credential testing are deliberately absent: the product is a passive configuration read, not an attack tool, and that keeps it safe to run against a client's production site. Continuous monitoring is out of scope for v1; a scan is a point-in-time snapshot. Authenticated scanning is excluded because it needs stored credentials and a much larger threat model.
+
 ## Notes for the build
 
 Design direction: trustworthy, not alarmist — a graded score, severity colour used sparingly, plain-language summaries above technical detail.
 
 Tricky parts: verification state must be server-side truth, checks must time out and fail soft, and the mock AI must explain the actual finding rather than emit generic text.
+
+## License
+
+MIT — see the repository `LICENSE`.
