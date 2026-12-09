@@ -534,3 +534,9 @@ _No sessions logged yet._
 - P09-1 scaffolded SecureCheck: FastAPI shell (settings, SQLite schema, health endpoint, pytest smoke tests), Next.js shell (tokens, home page, API status), `.env.example`, Makefile, acceptable-use README; commit d45d67c
 - Verified in `projects/09-securecheck`: `ruff check .` clean, `pytest -q` 2 passed in `api/`; `npm run lint`, `npm run typecheck`, `npm run build` pass in `web/` (no browser session smoke)
 - Handed to review: P09-1 round 1. Landed on work as 53e9a97. Next unchecked item: P09-2.
+
+## 9 December 2026, 18:53 UTC · builder · run 48377288692
+- Batch: 1 item (limit 1)
+- P09-2 built, commit 8f5e63f, handed to review: target create/list/detail, DNS TXT and served-file challenges, pending/failed/verified state machine with attempt count, scan endpoints returning 403 until verified, demo seed, and the `/targets` web onboarding surface
+- Verified in `projects/09-securecheck`: `ruff check .` clean, `pytest -q` 8 passed in `api/`; `npm run lint`, `npm run typecheck`, `npm run build` pass in `web/` (no live browser or real DNS lookup; the mock provider was exercised through the TestClient)
+- Landed on work as 2d36e47. Next unchecked item: P09-3.
