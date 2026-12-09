@@ -528,3 +528,9 @@ _No sessions logged yet._
 - Re-ran in `projects/07-documind/api` from a clean venv: `pip install -r requirements-dev.txt`, `ruff check .` (all passed), `pytest -q` (30 passed, benign Starlette deprecation warnings)
 - `docker build` succeeded; `docker run` served `/health` 200 and `docker exec id -un` returned `documind` (non-root)
 - Verdicts landed on work. Next review: queue empty.
+
+## 9 December 2026, 02:26 UTC · builder · run 48211994740
+- Batch: 1 item (limit 1)
+- P09-1 scaffolded SecureCheck: FastAPI shell (settings, SQLite schema, health endpoint, pytest smoke tests), Next.js shell (tokens, home page, API status), `.env.example`, Makefile, acceptable-use README; commit d45d67c
+- Verified in `projects/09-securecheck`: `ruff check .` clean, `pytest -q` 2 passed in `api/`; `npm run lint`, `npm run typecheck`, `npm run build` pass in `web/` (no browser session smoke)
+- Handed to review: P09-1 round 1. Landed on work as 53e9a97. Next unchecked item: P09-2.
