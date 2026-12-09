@@ -79,7 +79,7 @@ Only the builder writes `— review needed`. Only the reviewer writes `— revie
 
 ### 09 · SecureCheck — `projects/09-securecheck`
 
-- [ ] `P09-1` Scaffold SecureCheck in `projects/09-securecheck`: FastAPI in `api/`, Next.js in `web/`, `.env.example`, and a README section stating acceptable use (assets you own or are authorised to test).
+- [x] `P09-1` Scaffold SecureCheck in `projects/09-securecheck`: FastAPI in `api/`, Next.js in `web/`, `.env.example`, and a README section stating acceptable use (assets you own or are authorised to test). — review needed
 - [ ] `P09-2` Build target onboarding with ownership verification: domain submission, DNS TXT or file challenge, verification state machine, and a check that blocks scanning unverified targets.
 - [ ] `P09-3` Implement passive checks: DNS records, TLS certificate and protocol configuration, HTTP security headers with grading, cookie flags, and safe public-configuration inspection — no exploitation, no brute force.
 - [ ] `P09-4` Add dependency risk: parse an uploaded `package.json` or `requirements.txt`, match against a bundled advisory snapshot, and produce findings with severity and fix versions.

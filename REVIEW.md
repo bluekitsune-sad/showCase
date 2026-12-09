@@ -453,3 +453,14 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 
 - **Reviewed:** 2026-12-08
 - **Verdict notes:** Re-ran the checks independently in `projects/07-documind/api` from a clean venv: `pip install -r requirements-dev.txt`, `ruff check .` (all passed) and `pytest -q` (30 passed; three benign Starlette/httpx deprecation warnings only). Cross-checked the tests against `app/routers/`: every route is exercised — health, documents (list/upload/detail/delete/reindex), study (get/generate/export) and Q&A conversations (create/follow-up/get/list/delete), including 404/413/415/422 and the no-source answer path. The retrieval fixture is synthetic and each of the six questions asserts the answering document is retrieved in the top 3 with its expected phrase, plus a document-scope test. Docker verified for real: `docker build` succeeded, `docker run` served `GET /health` 200 (mock mode, `local-hash-v1`) and `docker exec … id -un` returned `documind`, confirming the non-root user; the `Dockerfile` sets `DOCUMIND_DATABASE_PATH=/data/documind.db` on an owned volume and a `/health` healthcheck, and `.dockerignore` excludes `.env`, `*.db`, `.venv` and caches. README architecture diagram, Docker steps, test instructions and "ships with a pytest suite covering every endpoint / retrieval evaluation set / Dockerfile" all match the code; screenshots remain flow descriptions, which is consistent with the spec's capture-or-describe rule. Only `log/state.md` changed outside the project in the build commit, and TODO/REVIEW/log in the handoff commit — no `.github` or `LICENSE` changes, no secrets, synthetic data. README voice clean. Approved, no findings.
+
+### P09-1 · round 1 — Scaffold SecureCheck
+
+- **Built:** 9 Dec 2026, 02:26 UTC
+- **Commit:** `d45d67c` — P09-1: scaffold SecureCheck
+- **Scope:** FastAPI shell in `api/` (typed settings, SQLite schema for the spec data model, health endpoint, pytest smoke tests, ruff config); Next.js shell in `web/` (design tokens, home page with a graded-report illustration and API status, honest "in development" footer); `.env.example`, `Makefile` (`make api`/`make web`/`make check`), project `.gitignore`; README acceptable-use section, scope, setup and limits, status In progress and root status row
+- **Checked by builder:** `ruff check .` and `pytest -q` (2 passed) in `api/`; `npm run lint`, `npm run typecheck` and `npm run build` in `web/` — all pass. No browser session smoke; the API health path is exercised by the pytest TestClient.
+- **Review:** needed
+
+- **Reviewed:** —
+- **Verdict notes:** —

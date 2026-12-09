@@ -8,8 +8,8 @@ role: builder
 run: 48211994740
 item: P09-1
 branch: opencode/todo-48211994740-p09-1
-phase: implementing
-updated: 9 Dec 2026, 02:25 UTC
-next: commit scaffold and mark P09-1 review needed
-notes: api/ FastAPI shell, web/ Next.js shell, .env.example and acceptable-use README written; ruff, pytest, lint, typecheck and build pass
+phase: handoff-committed
+updated: 9 Dec 2026, 02:28 UTC
+next: merge task branch to work and land
+notes: scaffold commit d45d67c; checks pass (ruff, pytest 2, lint, typecheck, build)
 ```
