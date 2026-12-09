@@ -464,3 +464,14 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 
 - **Reviewed:** —
 - **Verdict notes:** —
+
+### P09-2 · round 1 — Target onboarding and ownership verification
+
+- **Built:** 9 Dec 2026, 18:53 UTC
+- **Commit:** `8f5e63f` — P09-2: add target onboarding and ownership verification
+- **Scope:** `POST/GET /targets` and `GET /targets/{id}` with domain normalisation; DNS TXT and served-file challenges; server-side `pending → verified/failed` state machine with attempt count and reason; `POST/GET /targets/{id}/scans` gated on `verified` with a 403; demo seed (three verified, one pending); `/targets` web surface with form, method choice, challenge details, verify/scan actions and loading/empty/error states; mock and opt-in real verification documented in README and `.env.example`
+- **Checked by builder:** `ruff check .` and `pytest -q` (8 passed) in `api/`; `npm run lint`, `npm run typecheck` and `npm run build` in `web/` — all pass. Tests cover domain normalisation/validation, both challenge types, successful and failed verification, the 403 scan block before verification, and unknown-target 404s. No live browser session or real DNS lookup; verification was exercised through the mock provider and the FastAPI TestClient.
+- **Review:** needed
+
+- **Reviewed:** —
+- **Verdict notes:** —
