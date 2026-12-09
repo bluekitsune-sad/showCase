@@ -10,10 +10,109 @@ export type Health = {
   time: string;
 };
 
+export type VerificationMethod = "dns_txt" | "http_file";
+export type TargetState = "pending" | "verified" | "failed";
+
+export type Challenge = {
+  method: VerificationMethod;
+  record_name: string | null;
+  record_type: string | null;
+  record_value: string | null;
+  file_url: string | null;
+  file_content: string | null;
+  instructions: string;
+};
+
+export type Target = {
+  id: string;
+  domain: string;
+  method: VerificationMethod;
+  state: TargetState;
+  token: string;
+  created_at: string;
+  updated_at: string;
+  verified_at: string | null;
+  last_checked_at: string | null;
+  verification_attempts: number;
+  verification_error: string | null;
+  challenge: Challenge;
+  scan_blocked: boolean;
+};
+
+export type VerificationResult = {
+  target: Target;
+  verified: boolean;
+  message: string;
+};
+
+export type Scan = {
+  id: string;
+  target_id: string;
+  status: string;
+  score: number | null;
+  grade: string | null;
+  started_at: string;
+  finished_at: string | null;
+  error: string | null;
+};
+
+async function errorMessage(response: Response): Promise<string> {
+  try {
+    const body = (await response.json()) as { detail?: unknown };
+    if (typeof body.detail === "string") {
+      return body.detail;
+    }
+    if (Array.isArray(body.detail)) {
+      return body.detail
+        .map((item) => {
+          if (item && typeof item === "object" && "msg" in item) {
+            return String((item as { msg: unknown }).msg);
+          }
+          return String(item);
+        })
+        .join(" ");
+    }
+  } catch {
+    // The body was not JSON; fall back to the status message below.
+  }
+  return `The API returned ${response.status}.`;
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${apiUrl}${path}`, {
+    cache: "no-store",
+    ...init,
+    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+  });
+  if (!response.ok) {
+    throw new Error(await errorMessage(response));
+  }
+  return (await response.json()) as T;
+}
+
 export async function getHealth(): Promise<Health> {
   const response = await fetch(`${apiUrl}/health`, { cache: "no-store" });
   if (!response.ok) {
     throw new Error(`The API returned ${response.status}.`);
   }
   return (await response.json()) as Health;
+}
+
+export async function listTargets(): Promise<Target[]> {
+  return request<Target[]>("/targets");
+}
+
+export async function createTarget(domain: string, method: VerificationMethod): Promise<Target> {
+  return request<Target>("/targets", {
+    method: "POST",
+    body: JSON.stringify({ domain, method }),
+  });
+}
+
+export async function verifyTarget(id: string): Promise<VerificationResult> {
+  return request<VerificationResult>(`/targets/${id}/verify`, { method: "POST" });
+}
+
+export async function createScan(id: string): Promise<Scan> {
+  return request<Scan>(`/targets/${id}/scans`, { method: "POST" });
 }

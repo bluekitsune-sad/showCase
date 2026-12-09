@@ -85,6 +85,17 @@ To use an OpenAI-compatible explainer instead of the mock, set `SECURECHECK_AI_P
 
 The FastAPI service owns verification state and scan results in SQLite; the Next.js app is a thin reading surface over that API. Verification tokens and target ownership are never trusted from the client, and a scan is refused unless the target row is marked verified on the server. Checks are designed to time out and fail soft, so one slow endpoint cannot stall a whole assessment. Findings are graded and scored once, then explained one at a time by the provider interface — mock by default.
 
+### Ownership verification
+
+A target is added with a domain and one of two challenge methods, then starts `pending`. The API generates a unique token and describes the challenge:
+
+- **DNS TXT** — publish the token as a TXT record at `_securecheck-challenge.<domain>`.
+- **File** — serve the token as plain text at `https://<domain>/.well-known/securecheck/<token>.txt`.
+
+Calling `POST /targets/{id}/verify` runs the check on the server. On success the target moves to `verified`; on failure it moves to `failed` and keeps the reason and attempt count. `POST /targets/{id}/scans` refuses anything that is not `verified` with a 403, so the block is server-side truth rather than a disabled button.
+
+The demo uses a deterministic mock verifier by default so the flow works with no key and no network: any valid public domain passes except the addresses in `SECURECHECK_VERIFICATION_MOCK_FAIL_DOMAINS`, which demonstrate the failure path. Set `SECURECHECK_VERIFICATION_MODE=real` to read the actual TXT record or served file; that provider also refuses domains that resolve to a private address. The seed ships three verified demo targets and one pending target, so the scan block is visible on first run.
+
 ## What I left out, and why
 
 Exploitation, fuzzing and credential testing are deliberately absent: the product is a passive configuration read, not an attack tool, and that keeps it safe to run against a client's production site. Continuous monitoring is out of scope for v1; a scan is a point-in-time snapshot. Authenticated scanning is excluded because it needs stored credentials and a much larger threat model.

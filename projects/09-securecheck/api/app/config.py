@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     database_path: str = "securecheck.db"
     verification_ttl_minutes: int = 60
+    verification_mode: str = "mock"
+    verification_mock_fail_domains: str = "fail.example"
     scan_timeout_seconds: int = 10
     max_upload_bytes: int = 5 * 1024 * 1024
     seed_demo: bool = True
@@ -34,6 +36,14 @@ class Settings(BaseSettings):
     @property
     def mock_mode(self) -> bool:
         return self.ai_provider == "mock"
+
+    @property
+    def verification_fail_domains(self) -> set[str]:
+        return {
+            domain.strip().lower()
+            for domain in self.verification_mock_fail_domains.split(",")
+            if domain.strip()
+        }
 
 
 @lru_cache

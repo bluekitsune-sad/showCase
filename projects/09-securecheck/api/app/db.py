@@ -29,6 +29,9 @@ CREATE TABLE IF NOT EXISTS targets (
     verification_token TEXT NOT NULL,
     verification_state TEXT NOT NULL DEFAULT 'pending',
     verified_at TEXT,
+    verification_attempts INTEGER NOT NULL DEFAULT 0,
+    last_checked_at TEXT,
+    verification_error TEXT,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
@@ -133,6 +136,21 @@ def connect() -> Iterator[sqlite3.Connection]:
         connection.close()
 
 
+TARGET_COLUMNS = {
+    "verification_attempts": "INTEGER NOT NULL DEFAULT 0",
+    "last_checked_at": "TEXT",
+    "verification_error": "TEXT",
+}
+
+
+def _ensure_columns(connection: sqlite3.Connection) -> None:
+    existing = {row["name"] for row in connection.execute("PRAGMA table_info(targets)")}
+    for name, ddl in TARGET_COLUMNS.items():
+        if name not in existing:
+            connection.execute(f"ALTER TABLE targets ADD COLUMN {name} {ddl}")
+
+
 def init_db() -> None:
     with connect() as connection:
         connection.executescript(SCHEMA)
+        _ensure_columns(connection)

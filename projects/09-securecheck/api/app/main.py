@@ -8,12 +8,14 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import Settings, get_settings
 from app.db import init_db
-from app.routers import health
+from app.routers import health, scans, targets
+from app.seed import seed_demo_data
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     init_db()
+    seed_demo_data()
     yield
 
 
@@ -37,6 +39,8 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     app.include_router(health.router)
+    app.include_router(targets.router)
+    app.include_router(scans.router)
     return app
 
 

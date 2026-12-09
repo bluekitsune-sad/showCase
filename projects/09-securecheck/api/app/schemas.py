@@ -1,0 +1,65 @@
+"""Request and response models for targets, verification and scans."""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, Field, field_validator
+
+from app.services.verification import normalize_domain
+
+VerificationMethod = Literal["dns_txt", "http_file"]
+VerificationState = Literal["pending", "verified", "failed"]
+
+
+class TargetCreate(BaseModel):
+    domain: str = Field(min_length=1, max_length=300)
+    method: VerificationMethod = "dns_txt"
+
+    @field_validator("domain")
+    @classmethod
+    def _normalise_domain(cls, value: str) -> str:
+        return normalize_domain(value)
+
+
+class Challenge(BaseModel):
+    method: VerificationMethod
+    record_name: str | None
+    record_type: str | None
+    record_value: str | None
+    file_url: str | None
+    file_content: str | None
+    instructions: str
+
+
+class Target(BaseModel):
+    id: str
+    domain: str
+    method: VerificationMethod
+    state: VerificationState
+    token: str
+    created_at: str
+    updated_at: str
+    verified_at: str | None
+    last_checked_at: str | None
+    verification_attempts: int
+    verification_error: str | None
+    challenge: Challenge
+    scan_blocked: bool
+
+
+class VerificationResult(BaseModel):
+    target: Target
+    verified: bool
+    message: str
+
+
+class Scan(BaseModel):
+    id: str
+    target_id: str
+    status: str
+    score: int | None
+    grade: str | None
+    started_at: str
+    finished_at: str | None
+    error: str | None

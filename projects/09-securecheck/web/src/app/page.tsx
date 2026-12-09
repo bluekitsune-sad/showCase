@@ -35,9 +35,14 @@ export default function Home() {
           SecureCheck
         </Link>
         <p className="masthead__note">Authorised, passive website assessment</p>
-        <a className="masthead__link" href={`${apiUrl}/docs`}>
-          API reference
-        </a>
+        <nav className="masthead__nav" aria-label="Primary">
+          <Link className="masthead__link" href="/targets">
+            Targets
+          </Link>
+          <a className="masthead__link" href={`${apiUrl}/docs`}>
+            API reference
+          </a>
+        </nav>
       </header>
 
       <section className="opening" aria-labelledby="opening-title">
