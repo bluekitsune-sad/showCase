@@ -540,3 +540,9 @@ _No sessions logged yet._
 - P09-2 built, commit 8f5e63f, handed to review: target create/list/detail, DNS TXT and served-file challenges, pending/failed/verified state machine with attempt count, scan endpoints returning 403 until verified, demo seed, and the `/targets` web onboarding surface
 - Verified in `projects/09-securecheck`: `ruff check .` clean, `pytest -q` 8 passed in `api/`; `npm run lint`, `npm run typecheck`, `npm run build` pass in `web/` (no live browser or real DNS lookup; the mock provider was exercised through the TestClient)
 - Landed on work as 2d36e47. Next unchecked item: P09-3.
+
+## 10 December 2026, 21:05 UTC · reviewer · run 48642254703
+- Reviewed: P09-1 approved · P09-2 approved
+- Re-ran in `projects/09-securecheck` from a fresh venv: `pip install -r api/requirements-dev.txt`, `ruff check .` (all passed), `pytest -q` (8 passed) in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` in `web/` (routes `/`, `/_not-found`, `/targets`)
+- Independent seed smoke: 4 demo targets (3 verified, 1 pending); pending scan 403, verified scan 201
+- Verdicts landed on work. Next review: queue empty.
