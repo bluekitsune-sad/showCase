@@ -552,3 +552,10 @@ _No sessions logged yet._
 - P09-3 built, commit 50458b0, handed to review: passive check engine (DNS, TLS, six graded security headers, cookie flags, public configuration), findings with severity/evidence/remediation, deterministic offline mock plus opt-in real read-only mode, `GET /scans/{id}`, seeded completed scans, and the `/scans/[id]` report page
 - Verified in `projects/09-securecheck`: `ruff check .` clean, `pytest -q` 12 passed in `api/`; `npm run lint`, `npm run typecheck`, `npm run build` pass in `web/` (build emits `/scans/[id]`; no live network lookup, real mode not exercised)
 - Landed on work as 2a17d26. Next unchecked item: P09-4.
+
+## 11 December 2026, 22:02 UTC · reviewer · run 48882280374
+- Reviewed: P09-3 (round 1) — changes requested
+- Re-ran in `projects/09-securecheck`: `ruff check .` (all passed), `pytest -q` (12 passed) in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` in `web/` (build emits `/scans/[id]`)
+- Independent TestClient smoke on a throwaway seeded DB: 3 verified targets' scans grade B/D/C with 1/8/3 findings; pending target scan 403; unknown scan 404
+- Findings: opt-in real scan does not re-check the resolved address is public (SSRF when verification stays mock); real-mode TLS protocol check can't detect legacy TLS and mislabels unreachable endpoints; real-mode cookie check emits false findings when no cookies are set; `/scans/[id]` renders a failed scan as "no issues". Follow-ups P09-3-r1…r4 added to TODO.
+- Default mock demo path is correct and all checks pass; only the real provider and failed-scan state block approval.

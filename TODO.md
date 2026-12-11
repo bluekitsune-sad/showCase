@@ -81,10 +81,14 @@ Only the builder writes `— review needed`. Only the reviewer writes `— revie
 
 - [x] `P09-1` Scaffold SecureCheck in `projects/09-securecheck`: FastAPI in `api/`, Next.js in `web/`, `.env.example`, and a README section stating acceptable use (assets you own or are authorised to test). — reviewed 2026-12-10
 - [x] `P09-2` Build target onboarding with ownership verification: domain submission, DNS TXT or file challenge, verification state machine, and a check that blocks scanning unverified targets. — reviewed 2026-12-10
-- [x] `P09-3` Implement passive checks: DNS records, TLS certificate and protocol configuration, HTTP security headers with grading, cookie flags, and safe public-configuration inspection — no exploitation, no brute force. — review needed
+- [ ] `P09-3` Implement passive checks: DNS records, TLS certificate and protocol configuration, HTTP security headers with grading, cookie flags, and safe public-configuration inspection — no exploitation, no brute force. — changes requested
 - [ ] `P09-4` Add dependency risk: parse an uploaded `package.json` or `requirements.txt`, match against a bundled advisory snapshot, and produce findings with severity and fix versions.
 - [ ] `P09-5` Add risk scoring, an AI-assisted plain-English explanation per finding (mock mode by default), remediation guidance, and scan history with diffs since the previous run.
 - [ ] `P09-6` Add PDF report export, API tests, security headers and rate limiting on our own API, and a README with methodology, limits and screenshots.
+- [ ] `P09-3-r1` Guard real scan mode: resolve the target and refuse private/loopback/link-local/reserved addresses before any DNS, TLS or HTTP lookup, matching the real verifier's check.
+- [ ] `P09-3-r2` Make the real-mode TLS protocol check meaningful: probe legacy TLS versions (or soften the README claim) and report an unreachable endpoint separately instead of as "legacy TLS enabled" plus an invalid certificate.
+- [ ] `P09-3-r3` Fix the real-mode cookie check so a response with no `Set-Cookie` headers reports "No cookies were set" with no findings, instead of three missing-flag findings.
+- [ ] `P09-3-r4` Render a failed scan (`status: failed`) on `/scans/[id]` with its stored `error` and an unavailable report, instead of "No issues were found".
 
 ---
 
