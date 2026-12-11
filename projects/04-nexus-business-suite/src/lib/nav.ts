@@ -13,33 +13,38 @@ export type NavGroup = {
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: "Overview",
-    items: [{ label: "Dashboard", href: "/dashboard" }],
+    items: [
+      { label: "Dashboard", href: "/dashboard" },
+      { label: "Reports", href: "/reports" },
+    ],
   },
   {
     label: "CRM",
     items: [
-      { label: "Leads", href: "/leads", planned: true },
-      { label: "Customers", href: "/customers", planned: true },
+      { label: "Leads", href: "/leads" },
+      { label: "Pipeline", href: "/pipeline" },
+      { label: "Customers", href: "/customers" },
     ],
   },
   {
     label: "People",
     items: [
-      { label: "Employees", href: "/employees", planned: true },
-      { label: "Attendance", href: "/attendance", planned: true },
-      { label: "Leave", href: "/leave", planned: true },
-      { label: "Recruitment", href: "/recruitment", planned: true },
+      { label: "Employees", href: "/employees" },
+      { label: "Attendance", href: "/attendance" },
+      { label: "Leave", href: "/leave" },
+      { label: "Recruitment", href: "/recruitment" },
     ],
   },
   {
     label: "Work",
     items: [
-      { label: "Projects", href: "/projects", planned: true },
-      { label: "Tasks", href: "/tasks", planned: true },
+      { label: "Projects", href: "/projects" },
+      { label: "Tasks", href: "/tasks" },
+      { label: "Notifications", href: "/notifications" },
     ],
   },
   {
     label: "System",
-    items: [{ label: "Activity log", href: "/activity", planned: true }],
+    items: [{ label: "Activity log", href: "/activity" }],
   },
 ];

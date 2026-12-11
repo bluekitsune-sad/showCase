@@ -1,0 +1,79 @@
+"""Demo targets for the onboarding surface.
+
+Three verified targets and one pending target make both the happy path and the
+scan block visible from a clean clone. Synthetic data only.
+"""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+
+from app.config import get_settings
+from app.db import connect
+from app.services.targets import DEMO_USER_EMAIL, DEMO_USER_ID, DEMO_USER_NAME
+
+SEED_TARGETS: tuple[dict[str, str], ...] = (
+    {
+        "id": "target_maison",
+        "domain": "maison-store.example",
+        "method": "dns_txt",
+        "token": "sc-demo-maison-verify",
+        "state": "verified",
+    },
+    {
+        "id": "target_northwind",
+        "domain": "northwind-studio.example",
+        "method": "http_file",
+        "token": "sc-demo-northwind-verify",
+        "state": "verified",
+    },
+    {
+        "id": "target_harbour",
+        "domain": "harbour-clinic.example",
+        "method": "dns_txt",
+        "token": "sc-demo-harbour-verify",
+        "state": "verified",
+    },
+    {
+        "id": "target_staging",
+        "domain": "staging.harbour-clinic.example",
+        "method": "dns_txt",
+        "token": "sc-demo-staging-verify",
+        "state": "pending",
+    },
+)
+
+
+def seed_demo_data() -> None:
+    if not get_settings().seed_demo:
+        return
+    now = datetime.now(UTC).isoformat()
+    with connect() as connection:
+        connection.execute(
+            "INSERT OR IGNORE INTO users (id, name, email, created_at) VALUES (?, ?, ?, ?)",
+            (DEMO_USER_ID, DEMO_USER_NAME, DEMO_USER_EMAIL, now),
+        )
+        count = connection.execute("SELECT COUNT(*) FROM targets").fetchone()[0]
+        if count:
+            return
+        for target in SEED_TARGETS:
+            verified_at = now if target["state"] == "verified" else None
+            connection.execute(
+                """
+                INSERT INTO targets (
+                    id, user_id, domain, verification_method, verification_token,
+                    verification_state, verified_at, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    target["id"],
+                    DEMO_USER_ID,
+                    target["domain"],
+                    target["method"],
+                    target["token"],
+                    target["state"],
+                    verified_at,
+                    now,
+                    now,
+                ),
+            )

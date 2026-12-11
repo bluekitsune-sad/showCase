@@ -1,0 +1,61 @@
+{
+  "documents": [
+    {
+      "filename": "aster-warranty.txt",
+      "content_type": "text/plain",
+      "text": "Aster product warranty.\n\nThe Aster desk lamp is covered by a two-year warranty against manufacturing defects. The warranty covers the lamp housing, the LED panel and the power adapter.\n\nWater damage and accidental drops are not covered by the lamp warranty. Normal wear of the fabric shade is also excluded.\n\nCustomers must register the serial number before filing a claim. Replacement parts for the lamp ship within five business days of an approved warranty claim."
+    },
+    {
+      "filename": "consulting-agreement.txt",
+      "content_type": "text/plain",
+      "text": "Consulting services agreement.\n\nThis consulting agreement begins on the first of March and ends on the thirty-first of December. The agreement renews only if both parties sign a written extension.\n\nThe client pays a monthly retainer of four thousand dollars for the consulting services. The retainer is due on the first business day of each month.\n\nEither party may terminate the consulting agreement with thirty days written notice. On termination, confidential information must be returned to the client."
+    },
+    {
+      "filename": "air-purifier-manual.txt",
+      "content_type": "text/plain",
+      "text": "Air purifier filter manual.\n\nTo replace the filter, unplug the purifier and remove the rear panel. Lift the old filter cartridge out and insert the new cartridge until it clicks into place.\n\nReset the filter indicator by holding the reset button for five seconds. The indicator light blinks while the filter timer resets.\n\nReplace the filter cartridge every six months, or sooner if the purifier reports reduced airflow."
+    },
+    {
+      "filename": "harbour-cafe-menu.txt",
+      "content_type": "text/plain",
+      "text": "Harbour Cafe seasonal menu.\n\nThe kitchen serves breakfast until eleven and lunch from noon. The menu changes with the season and the local catch.\n\nBreakfast includes sourdough toast, poached eggs and a fruit bowl. Lunch includes a fish sandwich, a roasted vegetable salad and a daily soup.\n\nCoffee is roasted weekly. The cafe closes at four on weekdays and at six on weekends."
+    },
+    {
+      "filename": "coastal-trail-guide.txt",
+      "content_type": "text/plain",
+      "text": "Coastal trail walking guide.\n\nThe coastal trail is a nine kilometre loop that follows the cliff edge and returns through the pine forest. Allow four hours for the full walk.\n\nCarry water, wear sturdy shoes and check the tide before crossing the beach section. The trail is closed after heavy rain because the cliff path becomes unstable.\n\nA short lookout detour adds twenty minutes and gives the best view of the bay."
+    }
+  ],
+  "cases": [
+    {
+      "question": "How long is the Aster lamp warranty and what defects are covered?",
+      "expected_document": "aster-warranty.txt",
+      "expected_substring": "two-year warranty"
+    },
+    {
+      "question": "What water damage and accidental drops does the lamp warranty exclude?",
+      "expected_document": "aster-warranty.txt",
+      "expected_substring": "accidental drops"
+    },
+    {
+      "question": "When does the consulting agreement end and can it renew?",
+      "expected_document": "consulting-agreement.txt",
+      "expected_substring": "thirty-first of December"
+    },
+    {
+      "question": "How much is the monthly retainer for the consulting services?",
+      "expected_document": "consulting-agreement.txt",
+      "expected_substring": "four thousand dollars"
+    },
+    {
+      "question": "How do I reset the purifier filter indicator button?",
+      "expected_document": "air-purifier-manual.txt",
+      "expected_substring": "five seconds"
+    },
+    {
+      "question": "How often should I replace the filter cartridge in the purifier?",
+      "expected_document": "air-purifier-manual.txt",
+      "expected_substring": "six months"
+    }
+  ]
+}

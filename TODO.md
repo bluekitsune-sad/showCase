@@ -33,35 +33,54 @@ Only the builder writes `— review needed`. Only the reviewer writes `— revie
 
 ### 04 · Nexus Business Suite — `projects/04-nexus-business-suite`
 
-- [x] `P04-1` Scaffold Next.js + TypeScript + Tailwind + Prisma/SQLite in `projects/04-nexus-business-suite`: design tokens, app shell (sidebar, topbar, theme), Prisma schema for users, departments, employees, leads, customers, tasks, activities, and a seed script with realistic demo data. — review needed
-- [x] `P04-2` Add authentication and department-scoped RBAC (owner, admin, manager, staff) with demo accounts, a permission helper used server-side, and a short note in the README explaining the role matrix. — review needed
-- [ ] `P04-3` Build the CRM surface: leads and customer lists with search and filters, lead pipeline board by stage, customer detail page with contacts, notes and activity timeline.
-- [ ] `P04-4` Build the HR surface: employee directory, attendance log with check-in/out, leave requests with approve/reject, and recruitment pipeline columns.
-- [ ] `P04-5` Build tasks and projects: project list, task board with assignee and due date, notifications feed, and an append-only activity log written on every mutation.
-- [ ] `P04-6` Build the executive dashboard (revenue pipeline, headcount, attendance rate, open tasks, trend charts), a reports page with CSV export, audit trail viewer, plus responsive and accessibility pass; update the project README case study.
+- [x] `P04-1` Scaffold Next.js + TypeScript + Tailwind + Prisma/SQLite in `projects/04-nexus-business-suite`: design tokens, app shell (sidebar, topbar, theme), Prisma schema for users, departments, employees, leads, customers, tasks, activities, and a seed script with realistic demo data. — reviewed 2026-11-09
+- [x] `P04-2` Add authentication and department-scoped RBAC (owner, admin, manager, staff) with demo accounts, a permission helper used server-side, and a short note in the README explaining the role matrix. — reviewed 2026-11-09
+- [x] `P04-3` Build the CRM surface: leads and customer lists with search and filters, lead pipeline board by stage, customer detail page with contacts, notes and activity timeline. — reviewed 2026-11-10
+- [x] `P04-4` Build the HR surface: employee directory, attendance log with check-in/out, leave requests with approve/reject, and recruitment pipeline columns. — reviewed 2026-11-12
+- [x] `P04-5` Build tasks and projects: project list, task board with assignee and due date, notifications feed, and an append-only activity log written on every mutation. — reviewed 2026-11-13
+- [x] `P04-6a` Extend the executive dashboard with attendance rate and real trend charts for pipeline created and daily attendance, with empty states. — reviewed 2026-11-13
+- [x] `P04-6b` Build a reports page with server-side permission checks, date ranges, and CSV export for pipeline, headcount, attendance and tasks. — reviewed 2026-11-13
+- [x] `P04-6c` Build the audit trail viewer at `/activity` with filters, pagination and a permission gate for owners and admins. — reviewed 2026-11-14
+- [x] `P04-6d` Responsive and accessibility pass across the app, then update the project README case study. — reviewed 2026-11-15
+- [x] `P04-6d-r1` Move focus into the mobile navigation drawer when it opens, keep it inside while open, restore it to the menu trigger on Escape/close, and make the page behind the overlay inert. — reviewed 2026-11-15
 
 ### 01 · Maison Store — `projects/01-maison-store`
 
-- [ ] `P01-1` Scaffold Next.js + TypeScript + Tailwind + Prisma/SQLite in `projects/01-maison-store`: design system (type scale, colours, spacing), storefront shell (announcement bar, nav, mega-menu, footer), and seed data for collections, products, variants, and images.
-- [ ] `P01-2` Build the storefront home page: hero, featured collection, product grid, editorial sections, testimonials, newsletter block — all driven by seeded data, responsive from 360 px.
-- [ ] `P01-3` Build catalog and product detail: collection and category pages, sort and filter (price, size, colour, availability), product page with variant selection, gallery, size guide, and related products.
-- [ ] `P01-4` Build cart and checkout: persistent cart, quantity and variant editing, discount code validation, address form with server-side validation, order summary, and a mock payment step (no real charge).
-- [ ] `P01-5` Build customer accounts: sign in/up, order history, order tracking with per-item status, saved addresses, and wishlist.
-- [ ] `P01-6` Polish Maison Store: SEO metadata and JSON-LD, image optimisation, empty/loading/error states, accessibility pass, and a README with case study and screenshots.
+- [x] `P01-1` Scaffold Next.js + TypeScript + Tailwind + Prisma/SQLite in `projects/01-maison-store`: design system (type scale, colours, spacing), storefront shell (announcement bar, nav, mega-menu, footer), and seed data for collections, products, variants, and images. — reviewed 2026-11-17
+- [x] `P01-2` Build the storefront home page: hero, featured collection, product grid, editorial sections, testimonials, newsletter block — all driven by seeded data, responsive from 360 px. — reviewed 2026-11-17
+- [x] `P01-3` Build catalog and product detail: collection and category pages, sort and filter (price, size, colour, availability), product page with variant selection, gallery, size guide, and related products. — reviewed 2026-11-18
+- [x] `P01-4a` Build the persistent bag: server-backed cart keyed by an HttpOnly cookie, add-to-bag from the product page, quantity and remove controls, stock limits, live bag count in the header, and empty/loading states. — reviewed 2026-11-18
+- [x] `P01-4b` Build checkout: address form with server-side validation, discount code validation, order summary, and a mock payment step (no real charge) that writes an order and shows a confirmation. — reviewed 2026-11-19
+- [x] `P01-5a` Accounts foundation: scrypt password hashing, signed HttpOnly session cookie, sign-in and sign-up pages with server-side validation, header account entry, sign-out, and a seeded demo password. — reviewed 2026-11-20
+- [x] `P01-5b` Account home and order history: signed-in dashboard, order list, and order detail with per-item status and tracking timeline. — reviewed 2026-11-21
+- [x] `P01-5c` Saved addresses: list, add, edit, delete and set default from the account area, validated on the server. — reviewed 2026-11-22
+- [x] `P01-5d` Wishlist: add and remove from the product page, a wishlist page with empty state, and a sign-in prompt for guests. — reviewed 2026-11-24
+- [x] `P01-6a` Add SEO metadata and JSON-LD across the storefront: per-route titles, descriptions, canonical and Open Graph tags, organisation and website schema, and product, collection and breadcrumb structured data. — reviewed 2026-11-24
+- [x] `P01-6b` Image optimisation pass: serve seeded imagery through `next/image` or the gradient placeholders with meaningful alt text, responsive sizes and priority loading where it matters. — reviewed 2026-11-24
+- [x] `P01-6c` Empty, loading and error states pass across the storefront and account routes, covering missing records and failed queries. — reviewed 2026-11-25
+- [x] `P01-6d` Accessibility pass: keyboard paths, focus states, form labels, landmarks, contrast and reduced-motion handling. — reviewed 2026-11-26
+- [x] `P01-6e` Finish the README case study with real screenshots and a check that every setup step matches the shipped code. — reviewed 2026-11-26
+- [x] `P01-1-r1` Return a real 404 status for an unknown collection slug; `/collections/<missing>` currently renders the not-found body with HTTP 200 after the dynamic shell streams. — reviewed 2026-11-28
+- [x] `P01-3-r1` Return a real 404 status for an unknown product slug; `/products/<missing>` currently renders the not-found body with HTTP 200 after the dynamic shell streams. — reviewed 2026-11-28
+- [x] `P01-3-r2` Decide whether a size/colour filter under availability "All pieces" should include sold-out matches; `whereForFilters` currently requires `stock > 0` for either filter, which hides them. — reviewed 2026-11-29
+- [x] `P01-4b-r1` Return a real 404 status for an unknown order number; `/checkout/<missing>` currently renders the not-found body with HTTP 200 after the dynamic shell streams (same root cause as `P01-3-r1`). — reviewed 2026-11-30
+- [x] `P01-5a-r1` Let a guest-checkout customer create an account: when `signUp` finds an existing customer with `passwordHash === null`, set the name and password hash on that row and sign in instead of returning "email already exists". — reviewed 2026-11-20
+- [x] `P01-5a-r2` Stop shipping a usable session secret: when `AUTH_SECRET` is unset, generate a random per-process secret instead of falling back to the published `maison-demo-session-secret-change-me` constant. — reviewed 2026-11-20
 
 ### 07 · DocuMind — `projects/07-documind`
 
-- [ ] `P07-1` Scaffold DocuMind in `projects/07-documind`: FastAPI service in `api/` with typed settings and health check, Next.js frontend in `web/`, `.env.example`, and a `Makefile` with `make api` / `make web`.
-- [ ] `P07-2` Build document ingestion: PDF and text upload with size and type validation, text extraction (pypdf), chunking with overlap, local embedding generation, and a persisted index in SQLite.
-- [ ] `P07-3` Build the document workspace: upload panel, document list, per-document overview (pages, chunks, status), delete, and re-index, with progress and error states.
-- [ ] `P07-4` Build cited Q&A: retrieval over the index, answer generation through a provider interface with a deterministic mock by default, inline citations that open the source passage, and conversation history.
-- [ ] `P07-5` Build study tools: document summary, key-information extraction, generated notes, flashcards, and export to Markdown.
-- [ ] `P07-6` Add API tests with pytest, an evaluation fixture set for retrieval, a Dockerfile, and a README with architecture diagram, setup, and screenshots.
+- [x] `P07-1` Scaffold DocuMind in `projects/07-documind`: FastAPI service in `api/` with typed settings and health check, Next.js frontend in `web/`, `.env.example`, and a `Makefile` with `make api` / `make web`. — reviewed 2026-12-01
+- [x] `P07-2` Build document ingestion: PDF and text upload with size and type validation, text extraction (pypdf), chunking with overlap, local embedding generation, and a persisted index in SQLite. — reviewed 2026-12-04
+- [x] `P07-3` Build the document workspace: upload panel, document list, per-document overview (pages, chunks, status), delete, and re-index, with progress and error states. — reviewed 2026-12-05
+- [x] `P07-4` Build cited Q&A: retrieval over the index, answer generation through a provider interface with a deterministic mock by default, inline citations that open the source passage, and conversation history. — reviewed 2026-12-06
+- [x] `P07-5` Build study tools: document summary, key-information extraction, generated notes, flashcards, and export to Markdown. — reviewed 2026-12-06
+- [x] `P07-5-r1` Include the generated notes/outline section in the Markdown study export so `/documents/{id}/study/export` matches the full study set shown on `/study`, then restore the fuller README wording. — reviewed 2026-12-07
+- [x] `P07-6` Add API tests with pytest, an evaluation fixture set for retrieval, a Dockerfile, and a README with architecture diagram, setup, and screenshots. — reviewed 2026-12-08
 
 ### 09 · SecureCheck — `projects/09-securecheck`
 
-- [ ] `P09-1` Scaffold SecureCheck in `projects/09-securecheck`: FastAPI in `api/`, Next.js in `web/`, `.env.example`, and a README section stating acceptable use (assets you own or are authorised to test).
-- [ ] `P09-2` Build target onboarding with ownership verification: domain submission, DNS TXT or file challenge, verification state machine, and a check that blocks scanning unverified targets.
+- [x] `P09-1` Scaffold SecureCheck in `projects/09-securecheck`: FastAPI in `api/`, Next.js in `web/`, `.env.example`, and a README section stating acceptable use (assets you own or are authorised to test). — reviewed 2026-12-10
+- [x] `P09-2` Build target onboarding with ownership verification: domain submission, DNS TXT or file challenge, verification state machine, and a check that blocks scanning unverified targets. — reviewed 2026-12-10
 - [ ] `P09-3` Implement passive checks: DNS records, TLS certificate and protocol configuration, HTTP security headers with grading, cookie flags, and safe public-configuration inspection — no exploitation, no brute force.
 - [ ] `P09-4` Add dependency risk: parse an uploaded `package.json` or `requirements.txt`, match against a bundled advisory snapshot, and produce findings with severity and fix versions.
 - [ ] `P09-5` Add risk scoring, an AI-assisted plain-English explanation per finding (mock mode by default), remediation guidance, and scan history with diffs since the previous run.
