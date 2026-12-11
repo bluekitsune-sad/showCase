@@ -63,3 +63,32 @@ class Scan(BaseModel):
     started_at: str
     finished_at: str | None
     error: str | None
+
+
+class Check(BaseModel):
+    id: str
+    scan_id: str
+    category: str
+    name: str
+    status: str
+    summary: str
+    detail: str
+    created_at: str
+
+
+class Finding(BaseModel):
+    id: str
+    scan_id: str
+    check_id: str | None
+    title: str
+    severity: str
+    category: str
+    evidence: str
+    remediation: str
+    created_at: str
+
+
+class ScanDetail(Scan):
+    domain: str
+    checks: list[Check]
+    findings: list[Finding]

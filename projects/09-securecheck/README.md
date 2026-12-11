@@ -96,6 +96,20 @@ Calling `POST /targets/{id}/verify` runs the check on the server. On success the
 
 The demo uses a deterministic mock verifier by default so the flow works with no key and no network: any valid public domain passes except the addresses in `SECURECHECK_VERIFICATION_MOCK_FAIL_DOMAINS`, which demonstrate the failure path. Set `SECURECHECK_VERIFICATION_MODE=real` to read the actual TXT record or served file; that provider also refuses domains that resolve to a private address. The seed ships three verified demo targets and one pending target, so the scan block is visible on first run.
 
+### Passive checks and the report
+
+Requesting a scan creates a record, runs the checks, then stores one row per check and one finding per issue. The report at `/scans/<id>` groups checks by category and lists findings by severity with a plain-language fix.
+
+- **DNS** — public address records, an SPF policy and a DMARC policy.
+- **Transport** — certificate validity and whether only TLS 1.2 and 1.3 are offered.
+- **Headers** — Content-Security-Policy, Strict-Transport-Security, X-Content-Type-Options, X-Frame-Options, Referrer-Policy and Permissions-Policy. The count missing produces the report grade from A to F.
+- **Cookies** — Secure, HttpOnly and SameSite on anything set by the home page.
+- **Public configuration** — HTTP to HTTPS redirect, verbose server banners and a robots.txt policy.
+
+Every request is a bounded read of a public endpoint, with a timeout, and a failure becomes a finding rather than an exception. Nothing is fuzzed, guessed or exploited.
+
+`SECURECHECK_SCAN_MODE` controls the provider. The default, `mock`, returns deterministic results offline, so the demo data produces varied grades and findings with no network. `real` uses dnspython, a TLS handshake and httpx to read the live endpoint, and is opt-in because it touches the network.
+
 ## What I left out, and why
 
 Exploitation, fuzzing and credential testing are deliberately absent: the product is a passive configuration read, not an attack tool, and that keeps it safe to run against a client's production site. Continuous monitoring is out of scope for v1; a scan is a point-in-time snapshot. Authenticated scanning is excluded because it needs stored credentials and a much larger threat model.

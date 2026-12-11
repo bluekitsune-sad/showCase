@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     verification_ttl_minutes: int = 60
     verification_mode: str = "mock"
     verification_mock_fail_domains: str = "fail.example"
+    scan_mode: str = "mock"
     scan_timeout_seconds: int = 10
     max_upload_bytes: int = 5 * 1024 * 1024
     seed_demo: bool = True

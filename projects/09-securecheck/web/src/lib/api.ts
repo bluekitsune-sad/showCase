@@ -56,6 +56,35 @@ export type Scan = {
   error: string | null;
 };
 
+export type Check = {
+  id: string;
+  scan_id: string;
+  category: string;
+  name: string;
+  status: string;
+  summary: string;
+  detail: string;
+  created_at: string;
+};
+
+export type Finding = {
+  id: string;
+  scan_id: string;
+  check_id: string | null;
+  title: string;
+  severity: string;
+  category: string;
+  evidence: string;
+  remediation: string;
+  created_at: string;
+};
+
+export type ScanDetail = Scan & {
+  domain: string;
+  checks: Check[];
+  findings: Finding[];
+};
+
 async function errorMessage(response: Response): Promise<string> {
   try {
     const body = (await response.json()) as { detail?: unknown };
@@ -113,6 +142,10 @@ export async function verifyTarget(id: string): Promise<VerificationResult> {
   return request<VerificationResult>(`/targets/${id}/verify`, { method: "POST" });
 }
 
-export async function createScan(id: string): Promise<Scan> {
-  return request<Scan>(`/targets/${id}/scans`, { method: "POST" });
+export async function createScan(id: string): Promise<ScanDetail> {
+  return request<ScanDetail>(`/targets/${id}/scans`, { method: "POST" });
+}
+
+export async function getScan(id: string): Promise<ScanDetail> {
+  return request<ScanDetail>(`/scans/${id}`);
 }

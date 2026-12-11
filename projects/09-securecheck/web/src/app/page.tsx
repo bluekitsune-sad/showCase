@@ -132,7 +132,7 @@ export default function Home() {
       </section>
 
       <footer className="foot">
-        <p>Ownership verification, passive checks and the report are in active development.</p>
+        <p>Ownership verification, passive checks and the graded report are live; dependency risk is next.</p>
         <a href={`${apiUrl}/docs`}>FastAPI reference</a>
       </footer>
     </main>

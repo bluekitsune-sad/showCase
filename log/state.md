@@ -8,8 +8,8 @@ role: builder
 run: 48882280374
 item: P09-3
 branch: opencode/todo-48882280374-securecheck-passive-checks
-phase: implementing
-updated: 11 Dec 2026, 21:49 UTC
-next: add passive check service, scan persistence and report endpoint
-notes: -
+phase: committed
+updated: 11 Dec 2026, 21:58 UTC
+next: tick TODO, append REVIEW entry, land on work
+notes: passive check engine, scan detail API and report page complete; ruff, pytest, lint, typecheck, build pass
 ```

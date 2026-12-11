@@ -1,7 +1,7 @@
-"""Demo targets for the onboarding surface.
+"""Demo targets and completed scans for the report surface.
 
-Three verified targets and one pending target make both the happy path and the
-scan block visible from a clean clone. Synthetic data only.
+Three verified targets with completed scans and one pending target make both the
+happy path and the scan block visible from a clean clone. Synthetic data only.
 """
 
 from __future__ import annotations
@@ -10,6 +10,8 @@ from datetime import UTC, datetime
 
 from app.config import get_settings
 from app.db import connect
+from app.services import passive
+from app.services import targets as target_service
 from app.services.targets import DEMO_USER_EMAIL, DEMO_USER_ID, DEMO_USER_NAME
 
 SEED_TARGETS: tuple[dict[str, str], ...] = (
@@ -48,6 +50,7 @@ def seed_demo_data() -> None:
     if not get_settings().seed_demo:
         return
     now = datetime.now(UTC).isoformat()
+    verified: list[tuple[str, str]] = []
     with connect() as connection:
         connection.execute(
             "INSERT OR IGNORE INTO users (id, name, email, created_at) VALUES (?, ?, ?, ?)",
@@ -77,3 +80,9 @@ def seed_demo_data() -> None:
                     now,
                 ),
             )
+            if target["state"] == "verified":
+                verified.append((target["id"], target["domain"]))
+
+    for target_id, domain in verified:
+        scan = target_service.create_scan(target_id)
+        passive.run_scan(scan.id, domain)

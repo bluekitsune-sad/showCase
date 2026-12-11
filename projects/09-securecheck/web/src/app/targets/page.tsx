@@ -39,7 +39,7 @@ export default function TargetsPage() {
       </section>
 
       <footer className="foot">
-        <p>Ownership verification is live; passive checks and the report are in active development.</p>
+        <p>Ownership verification and passive checks are live; dependency risk and PDF export are next.</p>
         <a href={`${apiUrl}/docs`}>FastAPI reference</a>
       </footer>
     </main>

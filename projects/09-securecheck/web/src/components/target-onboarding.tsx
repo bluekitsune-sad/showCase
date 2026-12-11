@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import {
@@ -39,6 +40,7 @@ const methodLabel: Record<VerificationMethod, string> = {
 type Notice = { kind: "info" | "success" | "error"; text: string };
 
 export function TargetOnboarding() {
+  const router = useRouter();
   const [targets, setTargets] = useState<Target[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -137,8 +139,9 @@ export function TargetOnboarding() {
       const scan = await createScan(target.id);
       setNotice(target.id, {
         kind: "success",
-        text: `Scan ${scan.status}. Passive checks arrive in the next step of the build.`,
+        text: `Scan complete with grade ${scan.grade ?? "—"}. Opening the report…`,
       });
+      router.push(`/scans/${scan.id}`);
     } catch (error: unknown) {
       setNotice(target.id, {
         kind: "error",

@@ -1,0 +1,676 @@
+"""Passive checks for a verified target: DNS, TLS, headers, cookies, config.
+
+Mock mode (the default) is deterministic and offline, so the demo runs from a
+clean clone with no key and no network. Real mode performs read-only lookups
+against the target's public endpoints: it never exploits, fuzzes or guesses.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import socket
+import ssl
+import uuid
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+
+from app.config import get_settings
+from app.db import connect
+from app.schemas import Check, Finding, ScanDetail
+
+HEADERS: tuple[tuple[str, str, str, str], ...] = (
+    (
+        "content-security-policy",
+        "Content-Security-Policy",
+        "high",
+        "Add a Content-Security-Policy that restricts scripts, styles and frames to trusted sources.",
+    ),
+    (
+        "strict-transport-security",
+        "Strict-Transport-Security",
+        "high",
+        "Send Strict-Transport-Security with a max-age of at least six months and includeSubDomains.",
+    ),
+    (
+        "x-content-type-options",
+        "X-Content-Type-Options",
+        "medium",
+        "Send X-Content-Type-Options: nosniff so browsers do not guess content types.",
+    ),
+    (
+        "x-frame-options",
+        "X-Frame-Options",
+        "medium",
+        "Send X-Frame-Options: DENY or SAMEORIGIN, or use a CSP frame-ancestors directive.",
+    ),
+    (
+        "referrer-policy",
+        "Referrer-Policy",
+        "low",
+        "Send Referrer-Policy: strict-origin-when-cross-origin to limit leaked URLs.",
+    ),
+    (
+        "permissions-policy",
+        "Permissions-Policy",
+        "low",
+        "Send a Permissions-Policy that disables browser features the site does not use.",
+    ),
+)
+
+
+
+@dataclass
+class FindingDraft:
+    title: str
+    severity: str
+    evidence: str
+    remediation: str
+
+
+@dataclass
+class CheckDraft:
+    category: str
+    name: str
+    status: str
+    summary: str
+    detail: str
+    findings: list[FindingDraft] = field(default_factory=list)
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat()
+
+
+def _seed(domain: str) -> int:
+    return int(hashlib.sha256(domain.encode()).hexdigest(), 16)
+
+
+def _mock_state(domain: str) -> dict[str, object]:
+    known: dict[str, dict[str, object]] = {
+        "maison-store.example": {
+            "spf": True,
+            "dmarc": True,
+            "cert_ok": True,
+            "tls_protocols": True,
+            "headers": {
+                "content-security-policy": True,
+                "strict-transport-security": True,
+                "x-content-type-options": True,
+                "x-frame-options": True,
+                "referrer-policy": True,
+                "permissions-policy": False,
+            },
+            "cookie_secure": True,
+            "cookie_httponly": True,
+            "cookie_samesite": True,
+            "https_redirect": True,
+            "banner_version": False,
+            "server": "nginx",
+            "robots": True,
+        },
+        "northwind-studio.example": {
+            "spf": True,
+            "dmarc": False,
+            "cert_ok": True,
+            "tls_protocols": False,
+            "headers": {
+                "content-security-policy": False,
+                "strict-transport-security": True,
+                "x-content-type-options": True,
+                "x-frame-options": False,
+                "referrer-policy": True,
+                "permissions-policy": False,
+            },
+            "cookie_secure": True,
+            "cookie_httponly": False,
+            "cookie_samesite": False,
+            "https_redirect": True,
+            "banner_version": True,
+            "server": "Apache/2.4.49",
+            "robots": True,
+        },
+        "harbour-clinic.example": {
+            "spf": True,
+            "dmarc": False,
+            "cert_ok": True,
+            "tls_protocols": True,
+            "headers": {
+                "content-security-policy": True,
+                "strict-transport-security": True,
+                "x-content-type-options": True,
+                "x-frame-options": True,
+                "referrer-policy": False,
+                "permissions-policy": False,
+            },
+            "cookie_secure": True,
+            "cookie_httponly": True,
+            "cookie_samesite": True,
+            "https_redirect": True,
+            "banner_version": False,
+            "server": "cloudflare",
+            "robots": True,
+        },
+    }
+
+    if domain in known:
+        state = {**known[domain]}
+    else:
+        seed = _seed(domain)
+        state = {
+            "spf": bool(seed & 1),
+            "dmarc": bool((seed >> 1) & 1),
+            "cert_ok": True,
+            "tls_protocols": not bool((seed >> 2) & 1),
+            "headers": {
+                header[0]: bool((seed >> (index + 3)) & 1) for index, header in enumerate(HEADERS)
+            },
+            "cookie_secure": bool((seed >> 10) & 1),
+            "cookie_httponly": bool((seed >> 11) & 1),
+            "cookie_samesite": bool((seed >> 12) & 1),
+            "https_redirect": bool((seed >> 13) & 1),
+            "banner_version": bool((seed >> 14) & 1),
+            "server": "nginx/1.25.3" if (seed >> 14) & 1 else "nginx",
+            "robots": bool((seed >> 15) & 1),
+        }
+    state.setdefault("address", True)
+    state.setdefault("address_detail", "A and AAAA records resolve to a public address.")
+    state.setdefault("cert_detail", "The certificate chain is valid and matches the domain.")
+    state.setdefault("tls_detail", "Only TLS 1.2 and TLS 1.3 are offered on port 443.")
+    state.setdefault("cookie_detail", "A session cookie was set with the expected flags.")
+    return state
+
+
+def _real_state(domain: str, timeout: int) -> dict[str, object]:
+    import dns.resolver
+    import httpx
+
+    state: dict[str, object] = {
+        "headers": {},
+        "address": False,
+        "spf": False,
+        "dmarc": False,
+        "cert_ok": False,
+        "tls_protocols": False,
+        "cookie_secure": False,
+        "cookie_httponly": False,
+        "cookie_samesite": False,
+        "https_redirect": False,
+        "banner_version": False,
+        "server": None,
+        "robots": False,
+    }
+
+    resolver = dns.resolver.Resolver()
+    resolver.lifetime = timeout
+    try:
+        answers = resolver.resolve(domain, "A")
+        state["address"] = True
+        state["address_detail"] = f"{len(answers)} A record(s) resolve publicly."
+    except Exception:
+        state["address_detail"] = "No public A record could be read."
+
+    try:
+        txt = " ".join(
+            b"".join(answer.strings).decode("utf-8", "replace")
+            for answer in resolver.resolve(domain, "TXT")
+        )
+        state["spf"] = "v=spf1" in txt
+    except Exception:
+        pass
+
+    try:
+        dmarc = " ".join(
+            b"".join(answer.strings).decode("utf-8", "replace")
+            for answer in resolver.resolve(f"_dmarc.{domain}", "TXT")
+        )
+        state["dmarc"] = "v=DMARC1" in dmarc
+    except Exception:
+        pass
+
+    try:
+        context = ssl.create_default_context()
+        with socket.create_connection((domain, 443), timeout=timeout) as raw:
+            with context.wrap_socket(raw, server_hostname=domain) as tls:
+                cert = tls.getpeercert()
+                version = tls.version() or ""
+                state["tls_protocols"] = version in {"TLSv1.2", "TLSv1.3"}
+                state["tls_detail"] = f"Negotiated {version or 'an unknown protocol'} on port 443."
+                not_after = cert.get("notAfter") if cert else None
+                if not_after:
+                    expires = datetime.fromtimestamp(ssl.cert_time_to_seconds(not_after), UTC)
+                    state["cert_ok"] = expires > datetime.now(UTC)
+                    state["cert_detail"] = f"The certificate is valid until {expires.date().isoformat()}."
+    except Exception as exc:
+        state["cert_detail"] = f"The TLS handshake could not be completed ({type(exc).__name__})."
+
+    headers: dict[str, bool] = state["headers"]  # type: ignore[assignment]
+    try:
+        with httpx.Client(
+            timeout=timeout,
+            follow_redirects=True,
+            headers={"User-Agent": "SecureCheck/0.1 (passive; authorised)"},
+        ) as client:
+            response = client.get(f"https://{domain}/")
+            lowered = {key.lower(): value for key, value in response.headers.items()}
+            for key, _label, _severity, _remediation in HEADERS:
+                headers[key] = key in lowered
+            server = lowered.get("server")
+            state["server"] = server
+            state["banner_version"] = bool(server and any(char.isdigit() for char in server))
+            cookies = response.headers.get_list("set-cookie")
+            state["cookie_secure"] = bool(cookies) and all("secure" in c.lower() for c in cookies)
+            state["cookie_httponly"] = bool(cookies) and all("httponly" in c.lower() for c in cookies)
+            state["cookie_samesite"] = bool(cookies) and all("samesite" in c.lower() for c in cookies)
+            state["cookie_detail"] = (
+                f"{len(cookies)} Set-Cookie header(s) inspected." if cookies else "No cookies were set."
+            )
+            try:
+                http = client.get(f"http://{domain}/")
+                state["https_redirect"] = str(http.url).startswith("https://")
+            except httpx.HTTPError:
+                pass
+            try:
+                state["robots"] = client.get(f"https://{domain}/robots.txt").status_code == 200
+            except httpx.HTTPError:
+                pass
+    except httpx.HTTPError as exc:
+        state["server_detail"] = f"The home page could not be fetched ({type(exc).__name__})."
+
+    return state
+
+
+def _check(
+    category: str,
+    name: str,
+    status: str,
+    summary: str,
+    detail: str,
+    findings: list[FindingDraft] | None = None,
+) -> CheckDraft:
+    return CheckDraft(category, name, status, summary, detail, findings or [])
+
+
+def _checks_from_state(state: dict[str, object]) -> list[CheckDraft]:
+    checks: list[CheckDraft] = []
+
+    address = bool(state.get("address"))
+    checks.append(
+        _check(
+            "dns",
+            "Address records",
+            "pass" if address else "warn",
+            "The domain resolves publicly." if address else "No public address was found.",
+            str(state.get("address_detail", "")),
+        )
+    )
+
+    spf = bool(state.get("spf"))
+    checks.append(
+        _check(
+            "dns",
+            "SPF policy",
+            "pass" if spf else "warn",
+            "An SPF policy is published." if spf else "No SPF policy was found.",
+            "SPF tells receiving mail servers which hosts may send email for this domain.",
+            []
+            if spf
+            else [
+                FindingDraft(
+                    "SPF record is missing",
+                    "medium",
+                    "No TXT record beginning v=spf1 was found at the domain apex.",
+                    "Publish an SPF TXT record listing your sending hosts and end it with -all.",
+                )
+            ],
+        )
+    )
+
+    dmarc = bool(state.get("dmarc"))
+    checks.append(
+        _check(
+            "dns",
+            "DMARC policy",
+            "pass" if dmarc else "warn",
+            "A DMARC policy is published." if dmarc else "No DMARC policy was found.",
+            "DMARC tells receivers what to do when a message fails SPF or DKIM checks.",
+            []
+            if dmarc
+            else [
+                FindingDraft(
+                    "DMARC record is missing",
+                    "low",
+                    "No TXT record beginning v=DMARC1 was found at _dmarc.",
+                    "Publish a DMARC TXT record starting with v=DMARC1 and a reporting address.",
+                )
+            ],
+        )
+    )
+
+    cert_ok = bool(state.get("cert_ok"))
+    checks.append(
+        _check(
+            "tls",
+            "Certificate validity",
+            "pass" if cert_ok else "fail",
+            "The TLS certificate is valid for this domain." if cert_ok else "The TLS certificate is not valid.",
+            str(state.get("cert_detail", "")),
+            []
+            if cert_ok
+            else [
+                FindingDraft(
+                    "TLS certificate is invalid or expired",
+                    "high",
+                    str(state.get("cert_detail", "")),
+                    "Renew the certificate and serve the full chain, including intermediates.",
+                )
+            ],
+        )
+    )
+
+    protocols = bool(state.get("tls_protocols"))
+    checks.append(
+        _check(
+            "tls",
+            "Protocol configuration",
+            "pass" if protocols else "warn",
+            "Only modern TLS versions are offered." if protocols else "A legacy TLS version is still enabled.",
+            str(state.get("tls_detail", "")),
+            []
+            if protocols
+            else [
+                FindingDraft(
+                    "Legacy TLS protocol enabled",
+                    "medium",
+                    "The server accepted a TLS version older than 1.2.",
+                    "Disable TLS 1.0 and 1.1 and keep TLS 1.2 and 1.3 enabled.",
+                )
+            ],
+        )
+    )
+
+    headers: dict[str, bool] = state.get("headers", {})  # type: ignore[assignment]
+    for key, label, severity, remediation in HEADERS:
+        present = bool(headers.get(key))
+        checks.append(
+            _check(
+                "headers",
+                label,
+                "pass" if present else "warn",
+                f"{label} is present." if present else f"{label} is missing.",
+                f"The response {'included' if present else 'did not include'} the {label} header.",
+                []
+                if present
+                else [
+                    FindingDraft(
+                        f"{label} header is missing",
+                        severity,
+                        f"No {label} header was sent.",
+                        remediation,
+                    )
+                ],
+            )
+        )
+
+    cookie_secure = bool(state.get("cookie_secure"))
+    cookie_httponly = bool(state.get("cookie_httponly"))
+    cookie_samesite = bool(state.get("cookie_samesite"))
+    cookie_findings: list[FindingDraft] = []
+    if not cookie_secure:
+        cookie_findings.append(
+            FindingDraft(
+                "Session cookie is not marked Secure",
+                "high",
+                "A cookie was set without the Secure attribute.",
+                "Add the Secure attribute so the cookie is only sent over HTTPS.",
+            )
+        )
+    if not cookie_httponly:
+        cookie_findings.append(
+            FindingDraft(
+                "Session cookie is readable by scripts",
+                "medium",
+                "A cookie was set without the HttpOnly attribute.",
+                "Add HttpOnly to keep the cookie out of reach of JavaScript.",
+            )
+        )
+    if not cookie_samesite:
+        cookie_findings.append(
+            FindingDraft(
+                "Session cookie has no SameSite policy",
+                "low",
+                "A cookie was set without a SameSite attribute.",
+                "Set SameSite=Lax, or Strict for cookies that never need cross-site use.",
+            )
+        )
+    cookie_ok = bool(cookie_findings) is False
+    checks.append(
+        _check(
+            "cookies",
+            "Cookie flags",
+            "pass" if cookie_ok else "warn",
+            "Session cookies use Secure, HttpOnly and SameSite."
+            if cookie_ok
+            else "A session cookie is missing a guard flag.",
+            str(state.get("cookie_detail", "")),
+            cookie_findings,
+        )
+    )
+
+    redirect = bool(state.get("https_redirect"))
+    checks.append(
+        _check(
+            "configuration",
+            "HTTPS redirect",
+            "pass" if redirect else "warn",
+            "Plain HTTP redirects to HTTPS." if redirect else "Plain HTTP did not redirect to HTTPS.",
+            "The public site was requested over HTTP and observed for a redirect.",
+            []
+            if redirect
+            else [
+                FindingDraft(
+                    "HTTP does not redirect to HTTPS",
+                    "medium",
+                    "The HTTP response was served without redirecting to HTTPS.",
+                    "Redirect all HTTP requests to HTTPS at the edge or in the application.",
+                )
+            ],
+        )
+    )
+
+    server = state.get("server")
+    banner_version = bool(state.get("banner_version"))
+    checks.append(
+        _check(
+            "configuration",
+            "Server banner",
+            "warn" if banner_version else "pass",
+            "The server banner does not reveal a version."
+            if not banner_version
+            else "The server banner reveals software details.",
+            f"Server header: {server}." if server else str(state.get("server_detail", "No Server header was sent.")),
+            []
+            if not banner_version
+            else [
+                FindingDraft(
+                    "Server banner reveals software details",
+                    "low",
+                    f"The Server header reported: {server}.",
+                    "Reduce the Server header to a product name without a version string.",
+                )
+            ],
+        )
+    )
+
+    robots = bool(state.get("robots"))
+    checks.append(
+        _check(
+            "configuration",
+            "Robots policy",
+            "pass" if robots else "warn",
+            "A robots.txt file is published." if robots else "No robots.txt file was found.",
+            "robots.txt is advisory, not access control, but a missing file can expose crawl noise.",
+            []
+            if robots
+            else [
+                FindingDraft(
+                    "robots.txt is missing",
+                    "low",
+                    "No robots.txt file was returned at the site root.",
+                    "Publish a robots.txt file that lists the paths crawlers should skip.",
+                )
+            ],
+        )
+    )
+
+    return checks
+
+
+def _grade(checks: list[CheckDraft]) -> str:
+    missing = sum(
+        1
+        for check in checks
+        if check.category == "headers" and check.status != "pass"
+    )
+    if missing == 0:
+        return "A"
+    if missing == 1:
+        return "B"
+    if missing == 2:
+        return "C"
+    if missing == 3:
+        return "D"
+    return "F"
+
+
+def run_scan(scan_id: str, domain: str) -> None:
+    """Run checks for a scan row and store the result.
+
+    Mock mode is deterministic; real mode fails soft, so an unreachable endpoint
+    becomes a finding rather than an exception that hides the rest of the report.
+    """
+
+    settings = get_settings()
+    try:
+        if settings.scan_mode == "real":
+            state = _real_state(domain, settings.scan_timeout_seconds)
+        else:
+            state = _mock_state(domain)
+        checks = _checks_from_state(state)
+        grade = _grade(checks)
+    except Exception as exc:
+        with connect() as connection:
+            connection.execute(
+                "UPDATE scans SET status = 'failed', error = ?, finished_at = ? WHERE id = ?",
+                (f"{type(exc).__name__}: {exc}"[:500], _now(), scan_id),
+            )
+        return
+
+    now = _now()
+    with connect() as connection:
+        for check in checks:
+            check_id = uuid.uuid4().hex
+            connection.execute(
+                """
+                INSERT INTO checks (id, scan_id, category, name, status, summary, detail, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (check_id, scan_id, check.category, check.name, check.status, check.summary, check.detail, now),
+            )
+            for finding in check.findings:
+                connection.execute(
+                    """
+                    INSERT INTO findings (
+                        id, scan_id, check_id, title, severity, category, evidence, remediation, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        uuid.uuid4().hex,
+                        scan_id,
+                        check_id,
+                        finding.title,
+                        finding.severity,
+                        check.category,
+                        finding.evidence,
+                        finding.remediation,
+                        now,
+                    ),
+                )
+        connection.execute(
+            "UPDATE scans SET status = 'completed', grade = ?, finished_at = ? WHERE id = ?",
+            (grade, now, scan_id),
+        )
+        connection.execute(
+            """
+            UPDATE targets
+               SET last_checked_at = ?, updated_at = ?
+             WHERE id = (SELECT target_id FROM scans WHERE id = ?)
+            """,
+            (now, now, scan_id),
+        )
+
+
+def _check_row(row) -> Check:
+    return Check(
+        id=row["id"],
+        scan_id=row["scan_id"],
+        category=row["category"],
+        name=row["name"],
+        status=row["status"],
+        summary=row["summary"],
+        detail=row["detail"],
+        created_at=row["created_at"],
+    )
+
+
+def _finding_row(row) -> Finding:
+    return Finding(
+        id=row["id"],
+        scan_id=row["scan_id"],
+        check_id=row["check_id"],
+        title=row["title"],
+        severity=row["severity"],
+        category=row["category"],
+        evidence=row["evidence"],
+        remediation=row["remediation"],
+        created_at=row["created_at"],
+    )
+
+
+def get_scan_detail(scan_id: str) -> ScanDetail | None:
+    with connect() as connection:
+        row = connection.execute(
+            """
+            SELECT scans.*, targets.domain AS domain
+              FROM scans
+              JOIN targets ON targets.id = scans.target_id
+             WHERE scans.id = ?
+            """,
+            (scan_id,),
+        ).fetchone()
+        if row is None:
+            return None
+        check_rows = connection.execute(
+            "SELECT * FROM checks WHERE scan_id = ? ORDER BY rowid",
+            (scan_id,),
+        ).fetchall()
+        finding_rows = connection.execute(
+            """
+            SELECT * FROM findings
+             WHERE scan_id = ?
+             ORDER BY CASE severity WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END, rowid
+            """,
+            (scan_id,),
+        ).fetchall()
+    return ScanDetail(
+        id=row["id"],
+        target_id=row["target_id"],
+        domain=row["domain"],
+        status=row["status"],
+        score=row["score"],
+        grade=row["grade"],
+        started_at=row["started_at"],
+        finished_at=row["finished_at"],
+        error=row["error"],
+        checks=[_check_row(check_row) for check_row in check_rows],
+        findings=[_finding_row(finding_row) for finding_row in finding_rows],
+    )

@@ -78,11 +78,11 @@ def test_scan_is_blocked_until_ownership_is_verified(client: TestClient) -> None
 
     allowed = client.post(f"/targets/{target['id']}/scans")
     assert allowed.status_code == 201
-    assert allowed.json()["status"] == "queued"
+    assert allowed.json()["status"] == "completed"
 
     scans = client.get(f"/targets/{target['id']}/scans")
     assert scans.status_code == 200
-    assert [scan["status"] for scan in scans.json()] == ["queued"]
+    assert [scan["status"] for scan in scans.json()] == ["completed"]
 
 
 def test_failed_verification_keeps_the_scan_blocked(client: TestClient) -> None:
