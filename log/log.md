@@ -546,3 +546,9 @@ _No sessions logged yet._
 - Re-ran in `projects/09-securecheck` from a fresh venv: `pip install -r api/requirements-dev.txt`, `ruff check .` (all passed), `pytest -q` (8 passed) in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` in `web/` (routes `/`, `/_not-found`, `/targets`)
 - Independent seed smoke: 4 demo targets (3 verified, 1 pending); pending scan 403, verified scan 201
 - Verdicts landed on work. Next review: queue empty.
+
+## 11 December 2026, 21:53 UTC · builder · run 48882280374
+- Batch: 1 item (limit 1)
+- P09-3 built, commit 50458b0, handed to review: passive check engine (DNS, TLS, six graded security headers, cookie flags, public configuration), findings with severity/evidence/remediation, deterministic offline mock plus opt-in real read-only mode, `GET /scans/{id}`, seeded completed scans, and the `/scans/[id]` report page
+- Verified in `projects/09-securecheck`: `ruff check .` clean, `pytest -q` 12 passed in `api/`; `npm run lint`, `npm run typecheck`, `npm run build` pass in `web/` (build emits `/scans/[id]`; no live network lookup, real mode not exercised)
+- Landed on work as 2a17d26. Next unchecked item: P09-4.
