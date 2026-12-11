@@ -8,8 +8,8 @@ role: builder
 run: 48882280374
 item: P09-3
 branch: opencode/todo-48882280374-securecheck-passive-checks
-phase: handoff-committed
+phase: landing
 updated: 11 Dec 2026, 21:52 UTC
-next: land the branch on work, then session update
+next: merge task branch into work, push, then session update
 notes: TODO ticked, REVIEW entry P09-3 round 1 appended
 ```
