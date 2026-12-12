@@ -559,3 +559,9 @@ _No sessions logged yet._
 - Independent TestClient smoke on a throwaway seeded DB: 3 verified targets' scans grade B/D/C with 1/8/3 findings; pending target scan 403; unknown scan 404
 - Findings: opt-in real scan does not re-check the resolved address is public (SSRF when verification stays mock); real-mode TLS protocol check can't detect legacy TLS and mislabels unreachable endpoints; real-mode cookie check emits false findings when no cookies are set; `/scans/[id]` renders a failed scan as "no issues". Follow-ups P09-3-r1…r4 added to TODO.
 - Default mock demo path is correct and all checks pass; only the real provider and failed-scan state block approval.
+
+## 12 December 2026, 20:38 UTC · builder · run 49022409819
+- Batch: 1 item (1 redo)
+- P09-3 round 2 rebuilt, commit bd3ce64, handed to review: real scan mode reuses the public-address guard, TLS probes 1.0–1.3 and reports an unreachable endpoint as its own result, a no-cookie response passes the cookie check, and `/scans/[id]` shows a failed scan's stored error. Follow-ups P09-3-r1…r4 fixed in the same commit and marked for review.
+- Verified in `projects/09-securecheck`: `ruff check .` clean, `pytest -q` 15 passed in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` pass in `web/`. Real-mode private-address refusal tested with a monkeypatched resolver; no live network lookup.
+- Landed on work as 224b9b6. Next unchecked item: P09-4.
