@@ -8,8 +8,8 @@ role: builder
 run: 49022409819
 item: P09-3
 branch: opencode/todo-49022409819-p09-3
-phase: handoff-committed
-updated: 12 Dec 2026, 20:36 UTC
-next: land the task branch on work, then close the session
-notes: P09-3 round 2 plus follow-ups r1-r4 handed to review
+phase: landing
+updated: 12 Dec 2026, 20:37 UTC
+next: merge the task branch into work and push
+notes: no conflicts expected; branch is a direct descendant of origin/work
 ```
