@@ -152,6 +152,41 @@ function Report({ scan }: { scan: ScanDetail }) {
   );
 }
 
+function FailedReport({ scan }: { scan: ScanDetail }) {
+  return (
+    <section className="report__summary" aria-labelledby="report-title">
+      <div>
+        <p className="kicker">Scan failed</p>
+        <h1 id="report-title" className="opening__title report__title">
+          {scan.domain}
+        </h1>
+        <p className="lede">
+          This scan did not finish, so there is no report to show. No checks or findings were
+          stored for this run.
+        </p>
+        <p className="notice notice--error" role="alert">
+          {scan.error ?? "The scan failed without a recorded reason."}
+        </p>
+        <p>
+          <Link className="masthead__link" href="/targets">
+            Return to your targets
+          </Link>
+        </p>
+      </div>
+      <div className="graded">
+        <div className="graded__head">
+          <p className="graded__label">Header grade</p>
+          <p className="graded__grade">—</p>
+        </div>
+        <p className="graded__headline">No grade was produced.</p>
+        <p className="graded__foot">
+          A failed scan has no checks or findings. Run the scan again once the site is reachable.
+        </p>
+      </div>
+    </section>
+  );
+}
+
 export default async function ScanReportPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   let scan: ScanDetail | null = null;
@@ -181,7 +216,11 @@ export default async function ScanReportPage({ params }: { params: Promise<{ id:
       </header>
 
       {scan ? (
-        <Report scan={scan} />
+        scan.status === "failed" ? (
+          <FailedReport scan={scan} />
+        ) : (
+          <Report scan={scan} />
+        )
       ) : (
         <section className="onboard" aria-labelledby="report-missing">
           <div className="onboard__intro">

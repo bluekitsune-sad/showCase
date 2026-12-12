@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import socket
 from collections.abc import Iterator
 
 import pytest
@@ -9,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from app.config import get_settings
 from app.main import app
+from app.services.passive import _checks_from_state
 
 
 @pytest.fixture
@@ -73,3 +75,46 @@ def test_scan_records_last_checked_on_the_target(client: TestClient) -> None:
 
 def test_missing_scan_returns_404(client: TestClient) -> None:
     assert client.get("/scans/does-not-exist").status_code == 404
+
+
+def test_real_scan_refuses_domain_that_resolves_private(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = verified_target(client)
+    private_infos = [
+        (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("127.0.0.1", 0)),
+        (socket.AF_INET6, socket.SOCK_STREAM, 6, "", ("::1", 0, 0, 0)),
+    ]
+    monkeypatch.setattr(socket, "getaddrinfo", lambda *args, **kwargs: private_infos)
+    monkeypatch.setenv("SECURECHECK_SCAN_MODE", "real")
+    get_settings.cache_clear()
+    try:
+        response = client.post(f"/targets/{target['id']}/scans")
+    finally:
+        monkeypatch.setenv("SECURECHECK_SCAN_MODE", "mock")
+        get_settings.cache_clear()
+
+    assert response.status_code == 201
+    scan = response.json()
+    assert scan["status"] == "failed"
+    assert "non-public" in (scan["error"] or "")
+
+
+def test_no_cookies_set_is_not_a_finding() -> None:
+    checks = _checks_from_state(
+        {"cookies_present": False, "cookie_detail": "No cookies were set."}
+    )
+    cookie_check = next(check for check in checks if check.category == "cookies")
+    assert cookie_check.status == "pass"
+    assert cookie_check.findings == []
+
+
+def test_unreachable_endpoint_is_reported_once() -> None:
+    checks = _checks_from_state(
+        {"tls_reachable": False, "tls_detail": "No TLS handshake completed on port 443."}
+    )
+    tls_checks = [check for check in checks if check.category == "tls"]
+    assert len(tls_checks) == 1
+    assert tls_checks[0].name == "TLS reachability"
+    assert tls_checks[0].status == "fail"
+    assert not any("Legacy" in check.name for check in tls_checks)

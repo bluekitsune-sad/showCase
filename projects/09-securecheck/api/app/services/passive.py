@@ -17,6 +17,7 @@ from datetime import UTC, datetime
 from app.config import get_settings
 from app.db import connect
 from app.schemas import Check, Finding, ScanDetail
+from app.services.verification import ensure_public
 
 HEADERS: tuple[tuple[str, str, str, str], ...] = (
     (
@@ -174,8 +175,10 @@ def _mock_state(domain: str) -> dict[str, object]:
         }
     state.setdefault("address", True)
     state.setdefault("address_detail", "A and AAAA records resolve to a public address.")
+    state.setdefault("tls_reachable", True)
     state.setdefault("cert_detail", "The certificate chain is valid and matches the domain.")
     state.setdefault("tls_detail", "Only TLS 1.2 and TLS 1.3 are offered on port 443.")
+    state.setdefault("cookies_present", True)
     state.setdefault("cookie_detail", "A session cookie was set with the expected flags.")
     return state
 
@@ -183,6 +186,8 @@ def _mock_state(domain: str) -> dict[str, object]:
 def _real_state(domain: str, timeout: int) -> dict[str, object]:
     import dns.resolver
     import httpx
+
+    ensure_public(domain)
 
     state: dict[str, object] = {
         "headers": {},
@@ -227,21 +232,60 @@ def _real_state(domain: str, timeout: int) -> dict[str, object]:
     except Exception:
         pass
 
-    try:
-        context = ssl.create_default_context()
-        with socket.create_connection((domain, 443), timeout=timeout) as raw:
-            with context.wrap_socket(raw, server_hostname=domain) as tls:
-                cert = tls.getpeercert()
-                version = tls.version() or ""
-                state["tls_protocols"] = version in {"TLSv1.2", "TLSv1.3"}
-                state["tls_detail"] = f"Negotiated {version or 'an unknown protocol'} on port 443."
-                not_after = cert.get("notAfter") if cert else None
-                if not_after:
-                    expires = datetime.fromtimestamp(ssl.cert_time_to_seconds(not_after), UTC)
-                    state["cert_ok"] = expires > datetime.now(UTC)
-                    state["cert_detail"] = f"The certificate is valid until {expires.date().isoformat()}."
-    except Exception as exc:
-        state["cert_detail"] = f"The TLS handshake could not be completed ({type(exc).__name__})."
+    accepted: list[str] = []
+    attempts = (
+        ("TLS 1.0", ssl.TLSVersion.TLSv1),
+        ("TLS 1.1", ssl.TLSVersion.TLSv1_1),
+        ("TLS 1.2", ssl.TLSVersion.TLSv1_2),
+        ("TLS 1.3", ssl.TLSVersion.TLSv1_3),
+    )
+    for label, version in attempts:
+        try:
+            context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+            context.check_hostname = False
+            context.verify_mode = ssl.CERT_NONE
+            context.minimum_version = version
+            context.maximum_version = version
+            with socket.create_connection((domain, 443), timeout=timeout) as raw:
+                with context.wrap_socket(raw, server_hostname=domain):
+                    pass
+            accepted.append(label)
+        except (ssl.SSLError, OSError):
+            continue
+
+    state["tls_reachable"] = bool(accepted)
+    if accepted:
+        legacy = any(label in {"TLS 1.0", "TLS 1.1"} for label in accepted)
+        modern = any(label in {"TLS 1.2", "TLS 1.3"} for label in accepted)
+        state["tls_protocols"] = modern and not legacy
+        state["tls_detail"] = f"Accepted {', '.join(accepted)} on port 443."
+    else:
+        state["tls_protocols"] = False
+        state["tls_detail"] = "No TLS handshake completed on port 443."
+
+    if accepted:
+        try:
+            context = ssl.create_default_context()
+            with socket.create_connection((domain, 443), timeout=timeout) as raw:
+                with context.wrap_socket(raw, server_hostname=domain) as tls:
+                    cert = tls.getpeercert()
+                    not_after = cert.get("notAfter") if cert else None
+                    if not_after:
+                        expires = datetime.fromtimestamp(
+                            ssl.cert_time_to_seconds(not_after), UTC
+                        )
+                        state["cert_ok"] = expires > datetime.now(UTC)
+                        state["cert_detail"] = (
+                            f"The certificate is valid until {expires.date().isoformat()}."
+                        )
+                    else:
+                        state["cert_detail"] = "The certificate did not include an expiry date."
+        except ssl.SSLCertVerificationError as exc:
+            state["cert_ok"] = False
+            state["cert_detail"] = f"The certificate chain did not validate ({exc.reason})."
+        except Exception as exc:
+            state["cert_ok"] = False
+            state["cert_detail"] = f"The certificate could not be read ({type(exc).__name__})."
 
     headers: dict[str, bool] = state["headers"]  # type: ignore[assignment]
     try:
@@ -258,12 +302,14 @@ def _real_state(domain: str, timeout: int) -> dict[str, object]:
             state["server"] = server
             state["banner_version"] = bool(server and any(char.isdigit() for char in server))
             cookies = response.headers.get_list("set-cookie")
-            state["cookie_secure"] = bool(cookies) and all("secure" in c.lower() for c in cookies)
-            state["cookie_httponly"] = bool(cookies) and all("httponly" in c.lower() for c in cookies)
-            state["cookie_samesite"] = bool(cookies) and all("samesite" in c.lower() for c in cookies)
-            state["cookie_detail"] = (
-                f"{len(cookies)} Set-Cookie header(s) inspected." if cookies else "No cookies were set."
-            )
+            state["cookies_present"] = bool(cookies)
+            if cookies:
+                state["cookie_secure"] = all("secure" in c.lower() for c in cookies)
+                state["cookie_httponly"] = all("httponly" in c.lower() for c in cookies)
+                state["cookie_samesite"] = all("samesite" in c.lower() for c in cookies)
+                state["cookie_detail"] = f"{len(cookies)} Set-Cookie header(s) inspected."
+            else:
+                state["cookie_detail"] = "No cookies were set."
             try:
                 http = client.get(f"http://{domain}/")
                 state["https_redirect"] = str(http.url).startswith("https://")
@@ -346,47 +392,71 @@ def _checks_from_state(state: dict[str, object]) -> list[CheckDraft]:
         )
     )
 
-    cert_ok = bool(state.get("cert_ok"))
-    checks.append(
-        _check(
-            "tls",
-            "Certificate validity",
-            "pass" if cert_ok else "fail",
-            "The TLS certificate is valid for this domain." if cert_ok else "The TLS certificate is not valid.",
-            str(state.get("cert_detail", "")),
-            []
-            if cert_ok
-            else [
-                FindingDraft(
-                    "TLS certificate is invalid or expired",
-                    "high",
-                    str(state.get("cert_detail", "")),
-                    "Renew the certificate and serve the full chain, including intermediates.",
-                )
-            ],
+    if not bool(state.get("tls_reachable", True)):
+        detail = str(state.get("tls_detail", "No TLS handshake completed on port 443."))
+        checks.append(
+            _check(
+                "tls",
+                "TLS reachability",
+                "fail",
+                "The endpoint could not be reached over TLS.",
+                detail,
+                [
+                    FindingDraft(
+                        "The site could not be reached over TLS",
+                        "high",
+                        detail,
+                        "Check that the site serves HTTPS on port 443 and is reachable from the public internet.",
+                    )
+                ],
+            )
         )
-    )
+    else:
+        cert_ok = bool(state.get("cert_ok"))
+        checks.append(
+            _check(
+                "tls",
+                "Certificate validity",
+                "pass" if cert_ok else "fail",
+                "The TLS certificate is valid for this domain."
+                if cert_ok
+                else "The TLS certificate is not valid.",
+                str(state.get("cert_detail", "")),
+                []
+                if cert_ok
+                else [
+                    FindingDraft(
+                        "TLS certificate is invalid or expired",
+                        "high",
+                        str(state.get("cert_detail", "")),
+                        "Renew the certificate and serve the full chain, including intermediates.",
+                    )
+                ],
+            )
+        )
 
-    protocols = bool(state.get("tls_protocols"))
-    checks.append(
-        _check(
-            "tls",
-            "Protocol configuration",
-            "pass" if protocols else "warn",
-            "Only modern TLS versions are offered." if protocols else "A legacy TLS version is still enabled.",
-            str(state.get("tls_detail", "")),
-            []
-            if protocols
-            else [
-                FindingDraft(
-                    "Legacy TLS protocol enabled",
-                    "medium",
-                    "The server accepted a TLS version older than 1.2.",
-                    "Disable TLS 1.0 and 1.1 and keep TLS 1.2 and 1.3 enabled.",
-                )
-            ],
+        protocols = bool(state.get("tls_protocols"))
+        checks.append(
+            _check(
+                "tls",
+                "Protocol configuration",
+                "pass" if protocols else "warn",
+                "Only modern TLS versions are offered."
+                if protocols
+                else "A legacy TLS version is still enabled.",
+                str(state.get("tls_detail", "")),
+                []
+                if protocols
+                else [
+                    FindingDraft(
+                        "Legacy TLS protocol enabled",
+                        "medium",
+                        "The server accepted a TLS version older than 1.2.",
+                        "Disable TLS 1.0 and 1.1 and keep TLS 1.2 and 1.3 enabled.",
+                    )
+                ],
+            )
         )
-    )
 
     headers: dict[str, bool] = state.get("headers", {})  # type: ignore[assignment]
     for key, label, severity, remediation in HEADERS:
@@ -411,50 +481,61 @@ def _checks_from_state(state: dict[str, object]) -> list[CheckDraft]:
             )
         )
 
-    cookie_secure = bool(state.get("cookie_secure"))
-    cookie_httponly = bool(state.get("cookie_httponly"))
-    cookie_samesite = bool(state.get("cookie_samesite"))
-    cookie_findings: list[FindingDraft] = []
-    if not cookie_secure:
-        cookie_findings.append(
-            FindingDraft(
-                "Session cookie is not marked Secure",
-                "high",
-                "A cookie was set without the Secure attribute.",
-                "Add the Secure attribute so the cookie is only sent over HTTPS.",
+    if not bool(state.get("cookies_present", True)):
+        checks.append(
+            _check(
+                "cookies",
+                "Cookie flags",
+                "pass",
+                "No cookies were set by the home page.",
+                str(state.get("cookie_detail", "No cookies were set.")),
             )
         )
-    if not cookie_httponly:
-        cookie_findings.append(
-            FindingDraft(
-                "Session cookie is readable by scripts",
-                "medium",
-                "A cookie was set without the HttpOnly attribute.",
-                "Add HttpOnly to keep the cookie out of reach of JavaScript.",
+    else:
+        cookie_secure = bool(state.get("cookie_secure"))
+        cookie_httponly = bool(state.get("cookie_httponly"))
+        cookie_samesite = bool(state.get("cookie_samesite"))
+        cookie_findings: list[FindingDraft] = []
+        if not cookie_secure:
+            cookie_findings.append(
+                FindingDraft(
+                    "Session cookie is not marked Secure",
+                    "high",
+                    "A cookie was set without the Secure attribute.",
+                    "Add the Secure attribute so the cookie is only sent over HTTPS.",
+                )
+            )
+        if not cookie_httponly:
+            cookie_findings.append(
+                FindingDraft(
+                    "Session cookie is readable by scripts",
+                    "medium",
+                    "A cookie was set without the HttpOnly attribute.",
+                    "Add HttpOnly to keep the cookie out of reach of JavaScript.",
+                )
+            )
+        if not cookie_samesite:
+            cookie_findings.append(
+                FindingDraft(
+                    "Session cookie has no SameSite policy",
+                    "low",
+                    "A cookie was set without a SameSite attribute.",
+                    "Set SameSite=Lax, or Strict for cookies that never need cross-site use.",
+                )
+            )
+        cookie_ok = bool(cookie_findings) is False
+        checks.append(
+            _check(
+                "cookies",
+                "Cookie flags",
+                "pass" if cookie_ok else "warn",
+                "Session cookies use Secure, HttpOnly and SameSite."
+                if cookie_ok
+                else "A session cookie is missing a guard flag.",
+                str(state.get("cookie_detail", "")),
+                cookie_findings,
             )
         )
-    if not cookie_samesite:
-        cookie_findings.append(
-            FindingDraft(
-                "Session cookie has no SameSite policy",
-                "low",
-                "A cookie was set without a SameSite attribute.",
-                "Set SameSite=Lax, or Strict for cookies that never need cross-site use.",
-            )
-        )
-    cookie_ok = bool(cookie_findings) is False
-    checks.append(
-        _check(
-            "cookies",
-            "Cookie flags",
-            "pass" if cookie_ok else "warn",
-            "Session cookies use Secure, HttpOnly and SameSite."
-            if cookie_ok
-            else "A session cookie is missing a guard flag.",
-            str(state.get("cookie_detail", "")),
-            cookie_findings,
-        )
-    )
 
     redirect = bool(state.get("https_redirect"))
     checks.append(

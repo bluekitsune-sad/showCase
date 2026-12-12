@@ -107,7 +107,7 @@ class RealVerificationProvider:
 
     def check(self, domain: str, method: str, token: str) -> tuple[bool, str]:
         try:
-            _ensure_public(domain)
+            ensure_public(domain)
         except VerificationError as exc:
             return False, str(exc)
         if method == "http_file":
@@ -122,7 +122,7 @@ def get_provider(settings: Settings | None = None) -> MockVerificationProvider |
     return MockVerificationProvider(settings)
 
 
-def _ensure_public(domain: str) -> None:
+def ensure_public(domain: str) -> None:
     try:
         addresses = socket.getaddrinfo(domain, None)
     except OSError as exc:

@@ -101,9 +101,9 @@ The demo uses a deterministic mock verifier by default so the flow works with no
 Requesting a scan creates a record, runs the checks, then stores one row per check and one finding per issue. The report at `/scans/<id>` groups checks by category and lists findings by severity with a plain-language fix.
 
 - **DNS** — public address records, an SPF policy and a DMARC policy.
-- **Transport** — certificate validity and whether only TLS 1.2 and 1.3 are offered.
+- **Transport** — certificate validity, explicit probes for TLS 1.0 through 1.3 so legacy support is detected, and an unreachable endpoint reported as its own result rather than a false certificate or protocol failure.
 - **Headers** — Content-Security-Policy, Strict-Transport-Security, X-Content-Type-Options, X-Frame-Options, Referrer-Policy and Permissions-Policy. The count missing produces the report grade from A to F.
-- **Cookies** — Secure, HttpOnly and SameSite on anything set by the home page.
+- **Cookies** — Secure, HttpOnly and SameSite on anything set by the home page; a page that sets no cookies is reported as clean rather than as three missing flags.
 - **Public configuration** — HTTP to HTTPS redirect, verbose server banners and a robots.txt policy.
 
 Every request is a bounded read of a public endpoint, with a timeout, and a failure becomes a finding rather than an exception. Nothing is fuzzed, guessed or exploited.
