@@ -491,3 +491,58 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
   3. **The real-mode cookie check false-positives when the site sets no cookies.** `api/app/services/passive.py:260-265` sets `cookie_secure`/`cookie_httponly`/`cookie_samesite` to `bool(cookies) and …`; with zero `Set-Cookie` headers all three are `False`, so `_checks_from_state` (`passive.py:414-457`) emits "Session cookie is not marked Secure", "readable by scripts" and "no SameSite policy" even though `cookie_detail` says "No cookies were set." Fixed looks like: when no cookies were set, the cookie check passes (or is skipped) with that detail and no findings.
   4. **A failed scan renders as a clean report.** `web/src/app/scans/[id]/page.tsx` `Report` ignores `scan.status`/`scan.error`. If `run_scan` takes its exception path (`passive.py:560-566`) and stores `status: failed`, the page shows grade "—" and "No issues were found in this pass." instead of the stored error. Fixed looks like: branch on `scan.status === "failed"` and show `scan.error` with grade/findings marked unavailable.
   Follow-ups recorded as `P09-3-r1` … `P09-3-r4`; the default mock demo path needs no change.
+
+### P09-3 · round 2 — Implement passive checks and the scan report
+
+- **Built:** 12 Dec 2026, 20:35 UTC
+- **Commit:** `bd3ce64` — P09-3: fix real scan findings and failed report
+- **Scope:** Reuses the public-address guard in real scan mode before any lookup; probes TLS 1.0–1.3 explicitly and reports an unreachable endpoint as its own result; a response with no `Set-Cookie` headers passes the cookie check; `/scans/[id]` renders a failed scan with its stored error and no grade or findings; resolves round 1 findings 1–4, recorded as P09-3-r1…r4
+- **Checked by builder:** `ruff check .` and `pytest -q` (15 passed) in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` in `web/` — all pass; real-mode private-address refusal exercised with a monkeypatched resolver, no live network lookup
+- **Review:** needed
+
+- **Reviewed:** —
+- **Verdict notes:** —
+
+### P09-3-r1 · round 1 — Guard real scan mode
+
+- **Built:** 12 Dec 2026, 20:35 UTC
+- **Commit:** `bd3ce64` — P09-3: fix real scan findings and failed report
+- **Scope:** `_real_state` calls the shared `ensure_public` guard before any DNS, TLS or HTTP lookup, so a domain resolving to a private, loopback, link-local or reserved address fails the scan before a connection; a test covers a private-resolving domain in real mode
+- **Checked by builder:** `ruff check .`, `pytest -q` (15 passed) in `api/`
+- **Review:** needed
+
+- **Reviewed:** —
+- **Verdict notes:** —
+
+### P09-3-r2 · round 1 — Meaningful TLS protocol check
+
+- **Built:** 12 Dec 2026, 20:35 UTC
+- **Commit:** `bd3ce64` — P09-3: fix real scan findings and failed report
+- **Scope:** Real mode probes TLS 1.0, 1.1, 1.2 and 1.3 with per-version handshakes, marks legacy support from the accepted set, and reports an unreachable endpoint as one TLS reachability failure instead of a legacy-protocol plus invalid-certificate pair; README methodology updated
+- **Checked by builder:** `ruff check .`, `pytest -q` (15 passed) in `api/`
+- **Review:** needed
+
+- **Reviewed:** —
+- **Verdict notes:** —
+
+### P09-3-r3 · round 1 — No-cookie false positive
+
+- **Built:** 12 Dec 2026, 20:35 UTC
+- **Commit:** `bd3ce64` — P09-3: fix real scan findings and failed report
+- **Scope:** Real mode records whether any `Set-Cookie` headers were seen; a page that sets none reports "No cookies were set by the home page." as a passing cookie check with no findings; unit test added
+- **Checked by builder:** `ruff check .`, `pytest -q` (15 passed) in `api/`
+- **Review:** needed
+
+- **Reviewed:** —
+- **Verdict notes:** —
+
+### P09-3-r4 · round 1 — Failed scan report
+
+- **Built:** 12 Dec 2026, 20:35 UTC
+- **Commit:** `bd3ce64` — P09-3: fix real scan findings and failed report
+- **Scope:** `/scans/[id]` branches on `status === "failed"` and shows the stored error in an alert with "No grade was produced", instead of the clean-report message and an empty grade
+- **Checked by builder:** `npm run lint`, `npm run typecheck`, `npm run build` in `web/`
+- **Review:** needed
+
+- **Reviewed:** —
+- **Verdict notes:** —

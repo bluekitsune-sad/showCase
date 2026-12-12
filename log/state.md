@@ -8,8 +8,8 @@ role: builder
 run: 49022409819
 item: P09-3
 branch: opencode/todo-49022409819-p09-3
-phase: implementing
-updated: 12 Dec 2026, 20:35 UTC
-next: commit the review fixes, mark the item done, and hand off
-notes: fixes for findings r1-r4 written; api and web checks pass
+phase: handoff-committed
+updated: 12 Dec 2026, 20:36 UTC
+next: land the task branch on work, then close the session
+notes: P09-3 round 2 plus follow-ups r1-r4 handed to review
 ```
