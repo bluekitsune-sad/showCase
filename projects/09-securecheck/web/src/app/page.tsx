@@ -39,6 +39,9 @@ export default function Home() {
           <Link className="masthead__link" href="/targets">
             Targets
           </Link>
+          <Link className="masthead__link" href="/dependencies">
+            Dependencies
+          </Link>
           <a className="masthead__link" href={`${apiUrl}/docs`}>
             API reference
           </a>
@@ -132,7 +135,7 @@ export default function Home() {
       </section>
 
       <footer className="foot">
-        <p>Ownership verification, passive checks and the graded report are live; dependency risk is next.</p>
+        <p>Ownership verification, passive checks, dependency risk and the graded report are live; PDF export is next.</p>
         <a href={`${apiUrl}/docs`}>FastAPI reference</a>
       </footer>
     </main>

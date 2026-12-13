@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import Settings, get_settings
 from app.db import init_db
-from app.routers import health, scans, targets
+from app.routers import dependencies, health, scans, targets
 from app.seed import seed_demo_data
 
 
@@ -41,6 +41,7 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(targets.router)
     app.include_router(scans.router)
+    app.include_router(dependencies.router)
     return app
 
 

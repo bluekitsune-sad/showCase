@@ -110,6 +110,12 @@ Every request is a bounded read of a public endpoint, with a timeout, and a fail
 
 `SECURECHECK_SCAN_MODE` controls the provider. The default, `mock`, returns deterministic results offline, so the demo data produces varied grades and findings with no network. `real` uses dnspython, a TLS handshake and httpx to read the live endpoint, and is opt-in because it touches the network.
 
+### Dependency risk
+
+A `package.json` or `requirements.txt` can be uploaded on its own at `/dependencies`. The API reads the declared package names and versions, then matches them against a small advisory snapshot bundled with the service. Each match becomes a finding with a severity, the advisory identifier, a plain-English description and the fixed version to move to. Package names are normalised per ecosystem and ranges such as `^4.17.20` or `requests==2.30.0` are reduced to a concrete version before comparison.
+
+The snapshot is deliberately offline: it covers a handful of well-known npm and PyPI advisories so the demo needs no feed or key. It is not a complete vulnerability database, and anything it cannot read is listed as not checked rather than silently passed. Uploading a manifest never installs a package or queries a registry, and the file is capped at `SECURECHECK_MAX_UPLOAD_BYTES`.
+
 ## What I left out, and why
 
 Exploitation, fuzzing and credential testing are deliberately absent: the product is a passive configuration read, not an attack tool, and that keeps it safe to run against a client's production site. Continuous monitoring is out of scope for v1; a scan is a point-in-time snapshot. Authenticated scanning is excluded because it needs stored credentials and a much larger threat model.

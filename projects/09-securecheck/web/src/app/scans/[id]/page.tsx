@@ -209,6 +209,9 @@ export default async function ScanReportPage({ params }: { params: Promise<{ id:
           <Link className="masthead__link" href="/targets">
             Targets
           </Link>
+          <Link className="masthead__link" href="/dependencies">
+            Dependencies
+          </Link>
           <a className="masthead__link" href={`${apiUrl}/docs`}>
             API reference
           </a>

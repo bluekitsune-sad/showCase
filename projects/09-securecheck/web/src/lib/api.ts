@@ -85,6 +85,30 @@ export type ScanDetail = Scan & {
   findings: Finding[];
 };
 
+export type DependencyFinding = {
+  package: string;
+  ecosystem: string;
+  installed_version: string;
+  declared: string;
+  advisory_id: string;
+  severity: string;
+  title: string;
+  detail: string;
+  fixed_version: string;
+  remediation: string;
+};
+
+export type DependencyReport = {
+  id: string;
+  scan_id: string | null;
+  filename: string;
+  ecosystem: string;
+  created_at: string;
+  package_count: number;
+  skipped: string[];
+  findings: DependencyFinding[];
+};
+
 async function errorMessage(response: Response): Promise<string> {
   try {
     const body = (await response.json()) as { detail?: unknown };
@@ -148,4 +172,22 @@ export async function createScan(id: string): Promise<ScanDetail> {
 
 export async function getScan(id: string): Promise<ScanDetail> {
   return request<ScanDetail>(`/scans/${id}`);
+}
+
+export async function listDependencyReports(): Promise<DependencyReport[]> {
+  return request<DependencyReport[]>("/dependencies");
+}
+
+export async function scanDependencies(file: File): Promise<DependencyReport> {
+  const form = new FormData();
+  form.append("file", file);
+  const response = await fetch(`${apiUrl}/dependencies/scan`, {
+    method: "POST",
+    body: form,
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    throw new Error(await errorMessage(response));
+  }
+  return (await response.json()) as DependencyReport;
 }

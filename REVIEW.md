@@ -546,3 +546,14 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 
 - **Reviewed:** —
 - **Verdict notes:** —
+
+### P09-4 · round 1 — Dependency risk from uploaded manifests
+
+- **Built:** 13 Dec 2026, 19:52 UTC
+- **Commit:** `63d3b17` — P09-4: add dependency risk from uploaded manifests
+- **Scope:** `POST /dependencies/scan` parses `package.json` (dependencies/dev/optional/peer) and `requirements.txt` into normalised package versions, matches them against a bundled npm/PyPI advisory snapshot and returns findings with severity, advisory id, detail and fixed version; reports are stored in `dependency_reports` with list/get endpoints; a seeded sample manifest demonstrates five findings; new `/dependencies` web surface with upload form plus loading, empty and error states, and nav links from the other pages
+- **Checked by builder:** `pip install -r requirements-dev.txt`, `ruff check .`, `pytest -q` (21 passed) in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` in `web/` — all pass; lifespan smoke with `SECURECHECK_SEED_DEMO=true` returned the seeded package.json report (5 packages, 5 findings)
+- **Review:** needed
+
+- **Reviewed:** —
+- **Verdict notes:** —

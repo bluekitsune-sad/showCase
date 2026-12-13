@@ -1,5 +1,7 @@
 fastapi>=0.115,<1.0
 pydantic-settings>=2.7,<3.0
+python-multipart>=0.0.9,<1.0
+packaging>=23,<27
 uvicorn[standard]>=0.34,<1.0
 # Opt-in real verification (SECURECHECK_VERIFICATION_MODE=real)
 dnspython>=2.6,<3.0

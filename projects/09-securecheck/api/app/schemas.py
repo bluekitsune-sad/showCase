@@ -92,3 +92,27 @@ class ScanDetail(Scan):
     domain: str
     checks: list[Check]
     findings: list[Finding]
+
+
+class DependencyFinding(BaseModel):
+    package: str
+    ecosystem: str
+    installed_version: str
+    declared: str
+    advisory_id: str
+    severity: str
+    title: str
+    detail: str
+    fixed_version: str
+    remediation: str
+
+
+class DependencyReport(BaseModel):
+    id: str
+    scan_id: str | None
+    filename: str
+    ecosystem: str
+    created_at: str
+    package_count: int
+    skipped: list[str]
+    findings: list[DependencyFinding]
