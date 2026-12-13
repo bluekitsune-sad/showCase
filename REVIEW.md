@@ -498,10 +498,10 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 - **Commit:** `bd3ce64` — P09-3: fix real scan findings and failed report
 - **Scope:** Reuses the public-address guard in real scan mode before any lookup; probes TLS 1.0–1.3 explicitly and reports an unreachable endpoint as its own result; a response with no `Set-Cookie` headers passes the cookie check; `/scans/[id]` renders a failed scan with its stored error and no grade or findings; resolves round 1 findings 1–4, recorded as P09-3-r1…r4
 - **Checked by builder:** `ruff check .` and `pytest -q` (15 passed) in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` in `web/` — all pass; real-mode private-address refusal exercised with a monkeypatched resolver, no live network lookup
-- **Review:** needed
+- **Review:** approved
 
-- **Reviewed:** —
-- **Verdict notes:** —
+- **Reviewed:** 2026-12-13
+- **Verdict notes:** Re-ran the checks independently on the `work` tip (`b5b09ab`) that carries this commit. In `api/` from a fresh venv: `pip install -r api/requirements-dev.txt`, `ruff check .` (all passed) and `pytest -q` (21 passed — the 15 from this item plus 6 added by the later P09-4 commit); in `web/`: `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` — all pass, build emits `/scans/[id]`. Read the full `bd3ce64` diff. Finding 1: `_real_state` now calls the shared `ensure_public` before any DNS/TLS/HTTP work, and the new test drives a private-resolving domain in real mode to status `failed` with a non-public error. Finding 2: real mode probes TLS 1.0–1.3 explicitly, marks legacy support from the accepted set, and reports an unreachable endpoint as a single "TLS reachability" failure instead of the certificate/protocol pair; the test asserts exactly one TLS check. Finding 3: `cookies_present === false` produces a passing cookie check with no findings and the "No cookies were set" detail; unit test covers it. Finding 4: `/scans/[id]` branches on `status === "failed"` to `FailedReport`, showing the stored error and no grade or findings. Mock stays the default, no secrets, synthetic data, no `.github`/`LICENSE` changes, nothing outside the project plus TODO/REVIEW/log. Non-blocking notes: if the HTTPS home-page fetch fails after the TLS probe succeeds (e.g. an invalid certificate), `cookies_present` is never set, so the cookie check defaults to "present" with every flag false and would emit the three missing-flag findings; and legacy-TLS probes can be blocked by the host OpenSSL security level, so detection depends on the runtime. Neither affects the default mock demo. Approved.
 
 ### P09-3-r1 · round 1 — Guard real scan mode
 
@@ -509,10 +509,10 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 - **Commit:** `bd3ce64` — P09-3: fix real scan findings and failed report
 - **Scope:** `_real_state` calls the shared `ensure_public` guard before any DNS, TLS or HTTP lookup, so a domain resolving to a private, loopback, link-local or reserved address fails the scan before a connection; a test covers a private-resolving domain in real mode
 - **Checked by builder:** `ruff check .`, `pytest -q` (15 passed) in `api/`
-- **Review:** needed
+- **Review:** approved
 
-- **Reviewed:** —
-- **Verdict notes:** —
+- **Reviewed:** 2026-12-13
+- **Verdict notes:** Same commit (`bd3ce64`) and same independent run as P09-3 round 2 above: `ruff check .` clean and `pytest -q` 21 passed in `api/`. Confirmed in `passive.py` that `_real_state` calls `ensure_public(domain)` before any resolver, socket or HTTP work, that `ensure_public` rejects private, loopback, link-local, reserved and multicast addresses, and that `test_real_scan_refuses_domain_that_resolves_private` drives a 127.0.0.1 / ::1 target in real mode to a `failed` scan with a "non-public" error. No findings.
 
 ### P09-3-r2 · round 1 — Meaningful TLS protocol check
 
@@ -520,10 +520,10 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 - **Commit:** `bd3ce64` — P09-3: fix real scan findings and failed report
 - **Scope:** Real mode probes TLS 1.0, 1.1, 1.2 and 1.3 with per-version handshakes, marks legacy support from the accepted set, and reports an unreachable endpoint as one TLS reachability failure instead of a legacy-protocol plus invalid-certificate pair; README methodology updated
 - **Checked by builder:** `ruff check .`, `pytest -q` (15 passed) in `api/`
-- **Review:** needed
+- **Review:** approved
 
-- **Reviewed:** —
-- **Verdict notes:** —
+- **Reviewed:** 2026-12-13
+- **Verdict notes:** Same commit (`bd3ce64`) and same independent run as P09-3 round 2 above. Confirmed the per-version probe loop in `_real_state`, that `tls_protocols` requires a modern accepted version and no legacy one, that an empty accepted set yields one "TLS reachability" failure with no certificate or legacy findings, that `test_unreachable_endpoint_is_reported_once` asserts a single TLS check, and that the README transport bullet now describes the explicit probes and the separate unreachable result. Non-blocking: detection of legacy versions still depends on the host OpenSSL security level, which can refuse TLS 1.0/1.1 handshakes client-side. No findings.
 
 ### P09-3-r3 · round 1 — No-cookie false positive
 
@@ -531,10 +531,10 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 - **Commit:** `bd3ce64` — P09-3: fix real scan findings and failed report
 - **Scope:** Real mode records whether any `Set-Cookie` headers were seen; a page that sets none reports "No cookies were set by the home page." as a passing cookie check with no findings; unit test added
 - **Checked by builder:** `ruff check .`, `pytest -q` (15 passed) in `api/`
-- **Review:** needed
+- **Review:** approved
 
-- **Reviewed:** —
-- **Verdict notes:** —
+- **Reviewed:** 2026-12-13
+- **Verdict notes:** Same commit (`bd3ce64`) and same independent run as P09-3 round 2 above. Confirmed `_real_state` sets `cookies_present` from the actual `Set-Cookie` list and that `_checks_from_state` emits a passing "Cookie flags" check with no findings when `cookies_present` is false; `test_no_cookies_set_is_not_a_finding` covers it. Non-blocking: if the home-page fetch fails before the flag is set, the cookie check still defaults to "present" and would report the missing flags. No blocking findings.
 
 ### P09-3-r4 · round 1 — Failed scan report
 
@@ -542,10 +542,10 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 - **Commit:** `bd3ce64` — P09-3: fix real scan findings and failed report
 - **Scope:** `/scans/[id]` branches on `status === "failed"` and shows the stored error in an alert with "No grade was produced", instead of the clean-report message and an empty grade
 - **Checked by builder:** `npm run lint`, `npm run typecheck`, `npm run build` in `web/`
-- **Review:** needed
+- **Review:** approved
 
-- **Reviewed:** —
-- **Verdict notes:** —
+- **Reviewed:** 2026-12-13
+- **Verdict notes:** Same commit (`bd3ce64`) and same independent run as P09-3 round 2 above: `npm ci`, `npm run lint`, `npm run typecheck` and `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` all pass in `web/`. Confirmed `ScanReportPage` renders `FailedReport` when `scan.status === "failed"`, which shows `scan.error` (with a fallback) in a `role="alert"` and marks the grade unavailable, while completed scans keep the normal report. No findings.
 
 ### P09-4 · round 1 — Dependency risk from uploaded manifests
 

@@ -571,3 +571,12 @@ _No sessions logged yet._
 - P09-4 built, commit 63d3b17, handed to review: dependency risk parses `package.json`/`requirements.txt`, matches a bundled npm/PyPI advisory snapshot and returns findings with severity and fixed versions; `/dependencies` upload surface with loading, empty and error states; seeded sample manifest.
 - Verified in `projects/09-securecheck`: `ruff check .` clean, `pytest -q` 21 passed in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` pass in `web/`. Seeded lifespan smoke returned the sample report (5 packages, 5 findings).
 - Landed on work as 42aa916. Next unchecked item: P09-5.
+
+---
+
+## 13 December 2026, 20:00 UTC · reviewer · run 49155158144
+- Batch: P09-3 round 2 and follow-ups P09-3-r1..r4 (all commit bd3ce64).
+- Verdict: all approved. Round 1 findings 1–4 are fixed: real scan mode runs the shared `ensure_public` guard first, TLS 1.0–1.3 are probed explicitly with unreachable reported as one result, a no-cookie response passes the cookie check, and `/scans/[id]` renders failed scans with their stored error.
+- Ran in `projects/09-securecheck`: fresh venv `pip install -r api/requirements-dev.txt`, `ruff check .` (clean), `pytest -q` (21 passed, includes later P09-4 tests) in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` in `web/` — all pass.
+- Non-blocking notes: cookie check can still false-positive if the HTTPS fetch fails before `cookies_present` is set; legacy-TLS detection depends on the host OpenSSL security level.
+- P09-4 (63d3b17) left for the next review batch.
