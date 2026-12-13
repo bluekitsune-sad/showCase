@@ -565,3 +565,9 @@ _No sessions logged yet._
 - P09-3 round 2 rebuilt, commit bd3ce64, handed to review: real scan mode reuses the public-address guard, TLS probes 1.0–1.3 and reports an unreachable endpoint as its own result, a no-cookie response passes the cookie check, and `/scans/[id]` shows a failed scan's stored error. Follow-ups P09-3-r1…r4 fixed in the same commit and marked for review.
 - Verified in `projects/09-securecheck`: `ruff check .` clean, `pytest -q` 15 passed in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` pass in `web/`. Real-mode private-address refusal tested with a monkeypatched resolver; no live network lookup.
 - Landed on work as 224b9b6. Next unchecked item: P09-4.
+
+## 13 December 2026, 19:53 UTC · builder · run 49155158144
+- Batch: 1 item
+- P09-4 built, commit 63d3b17, handed to review: dependency risk parses `package.json`/`requirements.txt`, matches a bundled npm/PyPI advisory snapshot and returns findings with severity and fixed versions; `/dependencies` upload surface with loading, empty and error states; seeded sample manifest.
+- Verified in `projects/09-securecheck`: `ruff check .` clean, `pytest -q` 21 passed in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` pass in `web/`. Seeded lifespan smoke returned the sample report (5 packages, 5 findings).
+- Landed on work as 42aa916. Next unchecked item: P09-5.
