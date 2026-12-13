@@ -8,8 +8,8 @@ role: builder
 run: 49155158144
 item: P09-4
 branch: opencode/todo-49155158144-p09-4
-phase: implementing
+phase: committed
 updated: 13 Dec 2026, 19:50 UTC
-next: add dependency parser/service and upload endpoint
-notes: -
+next: mark P09-4 done, request review
+notes: dependency upload API, bundled advisories, seeded sample and web surface; ruff and pytest pass, web lint/typecheck/build pass
 ```

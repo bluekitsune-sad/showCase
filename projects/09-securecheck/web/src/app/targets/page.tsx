@@ -16,6 +16,9 @@ export default function TargetsPage() {
           <Link className="masthead__link" href="/">
             Overview
           </Link>
+          <Link className="masthead__link" href="/dependencies">
+            Dependencies
+          </Link>
           <a className="masthead__link" href={`${apiUrl}/docs`}>
             API reference
           </a>
@@ -39,7 +42,7 @@ export default function TargetsPage() {
       </section>
 
       <footer className="foot">
-        <p>Ownership verification and passive checks are live; dependency risk and PDF export are next.</p>
+        <p>Ownership verification, passive checks and dependency risk are live; PDF export is next.</p>
         <a href={`${apiUrl}/docs`}>FastAPI reference</a>
       </footer>
     </main>
