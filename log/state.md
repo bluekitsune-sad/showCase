@@ -8,8 +8,8 @@ role: builder
 run: 49155158144
 item: P09-4
 branch: opencode/todo-49155158144-p09-4
-phase: handoff-committed
+phase: landing
 updated: 13 Dec 2026, 19:52 UTC
-next: land the branch on work, then session update
+next: merge the task branch into work
 notes: P09-4 handed to review as 63d3b17
 ```
