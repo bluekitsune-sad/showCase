@@ -553,10 +553,10 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 - **Commit:** `63d3b17` — P09-4: add dependency risk from uploaded manifests
 - **Scope:** `POST /dependencies/scan` parses `package.json` (dependencies/dev/optional/peer) and `requirements.txt` into normalised package versions, matches them against a bundled npm/PyPI advisory snapshot and returns findings with severity, advisory id, detail and fixed version; reports are stored in `dependency_reports` with list/get endpoints; a seeded sample manifest demonstrates five findings; new `/dependencies` web surface with upload form plus loading, empty and error states, and nav links from the other pages
 - **Checked by builder:** `pip install -r requirements-dev.txt`, `ruff check .`, `pytest -q` (21 passed) in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` in `web/` — all pass; lifespan smoke with `SECURECHECK_SEED_DEMO=true` returned the seeded package.json report (5 packages, 5 findings)
-- **Review:** needed
+- **Review:** approved
 
-- **Reviewed:** —
-- **Verdict notes:** —
+- **Reviewed:** 2026-12-14
+- **Verdict notes:** Re-ran in `api/` (fresh venv from `requirements-dev.txt`): `ruff check .` clean, `pytest -q` 22 passed (the suite gained P09-5a's tests since the builder's 21). Re-ran in `web/`: `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` — all pass; the build emits `/dependencies` as a static route. Lifespan smoke with `SECURECHECK_SEED_DEMO=true` on a throwaway DB: `GET /dependencies` returns the seeded `package.json` report with 5 packages and 5 findings (axios, lodash, minimist, node-fetch, express advisories), empty/malformed uploads return 400 and an oversize upload returns 413. Read `services/dependencies.py`, the router, schemas, seed and the web upload component: parsing handles `package.json` (all four dependency sections) and `requirements.txt` (comments, extras, markers, `-` lines) with name normalisation, version ranges reduce to a concrete version as documented, matching is ecosystem-scoped, findings sort by severity, and unparsable specs are returned in `skipped` rather than silently passed. `db.py` already carries the `dependency_reports` table; uploads are size-capped via `max_upload_bytes`, the filename is reduced with `Path(...).name`, and SQL is parameterised. The web surface has loading, empty, error and success states, a labelled file input, `aria-live` result region and severity classes that exist in `globals.css`. No secrets, synthetic data only, nothing outside the project, no `.github` changes; README voice is clean. Approved, no blocking findings. Non-blocking: `_VERSION_RE` needs two dotted components, so a spec like `requests==2` is reported as "not checked" rather than parsed.
 
 ### P09-5a · round 1 — Scan risk scoring
 
@@ -564,7 +564,7 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 - **Commit:** `474abe2` — P09-5a: add scan risk scoring
 - **Scope:** Weighted 0–100 risk score from finding severity (high 25, medium 12, low 5, capped at 100) stored on each completed scan; `risk_band` Low/Moderate/Elevated/High exposed on scan and scan-list responses; report summary shows the score and band with an accessible label; README documents the model and how it differs from the header grade
 - **Checked by builder:** `ruff check .`, `pytest -q` (22 passed) in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` in `web/` — all pass
-- **Review:** needed
+- **Review:** approved
 
-- **Reviewed:** —
-- **Verdict notes:** —
+- **Reviewed:** 2026-12-14
+- **Verdict notes:** Same independent run as P09-4 above on the `work` tip (`b71dd5e`): `ruff check .` clean and `pytest -q` 22 passed in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` in `web/` all pass. Read the diff and `risk_score`/`risk_band` in `services/passive.py`: the weighted sum (high 25, medium 12, low 5, unknown 5) is capped at 100, `run_scan` stores it only on the completed path, and the band thresholds match the README (Low 0–14, Moderate 15–34, Elevated 35–59, High 60–100). `risk_band` is added to `Scan` and populated in both `_to_scan` (list/create) and `get_scan_detail`; a scan with a null score (pending/failed) yields `None`, which the report renders as "—" / "Unknown". The `test_scans` assertions confirm a one-finding scan scores 5 (Low) and the seeded multi-finding scan scores ≥60 (High), and `test_risk_band_thresholds` pins every boundary. The web report adds the score plus a text-labelled band badge (not colour-only), reusing tokens that exist in `globals.css`. Seeded scans go through `create_scan` + `run_scan`, so demo reports carry a real score. No secrets, synthetic data only, nothing outside the project, no `.github` changes; README voice is clean. Approved, no findings.

@@ -82,8 +82,8 @@ Only the builder writes `— review needed`. Only the reviewer writes `— revie
 - [x] `P09-1` Scaffold SecureCheck in `projects/09-securecheck`: FastAPI in `api/`, Next.js in `web/`, `.env.example`, and a README section stating acceptable use (assets you own or are authorised to test). — reviewed 2026-12-10
 - [x] `P09-2` Build target onboarding with ownership verification: domain submission, DNS TXT or file challenge, verification state machine, and a check that blocks scanning unverified targets. — reviewed 2026-12-10
 - [x] `P09-3` Implement passive checks: DNS records, TLS certificate and protocol configuration, HTTP security headers with grading, cookie flags, and safe public-configuration inspection — no exploitation, no brute force. — reviewed 2026-12-13
-- [x] `P09-4` Add dependency risk: parse an uploaded `package.json` or `requirements.txt`, match against a bundled advisory snapshot, and produce findings with severity and fix versions. — review needed
-- [x] `P09-5a` Add risk scoring: compute a weighted 0–100 risk score from finding severity across every category, store it on the scan, expose a risk band, and show it on the report summary. — review needed
+- [x] `P09-4` Add dependency risk: parse an uploaded `package.json` or `requirements.txt`, match against a bundled advisory snapshot, and produce findings with severity and fix versions. — reviewed 2026-12-14
+- [x] `P09-5a` Add risk scoring: compute a weighted 0–100 risk score from finding severity across every category, store it on the scan, expose a risk band, and show it on the report summary. — reviewed 2026-12-14
 - [ ] `P09-5b` Add an AI-assisted plain-English explanation per finding with a deterministic mock provider by default, persist explanations, and show them on the report; real provider opt-in via env.
 - [ ] `P09-5c` Add scan history with diffs since the previous run: history list per target, new and resolved findings, and the risk-score change against the prior completed scan.
 - [ ] `P09-5d` Add a prioritised "fix first" remediation plan to the report, derived from findings by severity and using the existing remediation text, with a clean-state message.
