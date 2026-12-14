@@ -3,13 +3,13 @@
 The checkpoint. Whoever ran last wrote it, and whoever runs next reads it **before doing anything else**. Rewrite this file, never append.
 
 ```
-status: idle
-role: -
-run: -
-item: -
-branch: -
-phase: -
-updated: 13 Dec 2026, 20:00 UTC
-next: review P09-4 (commit 63d3b17)
-notes: P09-3 round 2 and P09-3-r1..r4 approved and landed on work
+status: building
+role: builder
+run: 49403749410
+item: P09-5a
+branch: opencode/todo-49403749410-securecheck
+phase: implementing
+updated: 14 Dec 2026, 22:05 UTC
+next: compute weighted risk score in passive.run_scan, expose risk band in API, show on report
+notes: P09-5 split into P09-5a..d; implementing 5a this batch
 ```
