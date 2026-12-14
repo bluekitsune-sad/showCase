@@ -557,3 +557,14 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 
 - **Reviewed:** —
 - **Verdict notes:** —
+
+### P09-5a · round 1 — Scan risk scoring
+
+- **Built:** 14 Dec 2026, 22:07 UTC
+- **Commit:** `474abe2` — P09-5a: add scan risk scoring
+- **Scope:** Weighted 0–100 risk score from finding severity (high 25, medium 12, low 5, capped at 100) stored on each completed scan; `risk_band` Low/Moderate/Elevated/High exposed on scan and scan-list responses; report summary shows the score and band with an accessible label; README documents the model and how it differs from the header grade
+- **Checked by builder:** `ruff check .`, `pytest -q` (22 passed) in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` in `web/` — all pass
+- **Review:** needed
+
+- **Reviewed:** —
+- **Verdict notes:** —
