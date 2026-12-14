@@ -116,14 +116,29 @@ function Report({ scan }: { scan: ScanDetail }) {
             <p className="graded__label">Header grade</p>
             <p className="graded__grade">{scan.grade ?? "—"}</p>
           </div>
+          <div className="graded__risk">
+            <div>
+              <p className="graded__label">Risk score</p>
+              <p className="graded__risk-value">
+                {scan.score ?? "—"}
+                {scan.score !== null ? <span aria-hidden="true"> / 100</span> : null}
+              </p>
+            </div>
+            <span
+              className={`risk-band risk-band--${(scan.risk_band ?? "unknown").toLowerCase()}`}
+            >
+              {scan.risk_band ?? "Unknown"}
+            </span>
+          </div>
           <p className="graded__headline">
             {scan.grade === "A"
               ? "The browser-side rules are in good shape."
               : "Some browser-side rules are missing or thin."}
           </p>
           <p className="graded__foot">
-            The grade reflects the six security headers checked on the home page response. Findings
-            below cover transport, cookies and DNS as well.
+            The grade reflects the six security headers checked on the home page response. The risk
+            score weighs every finding by severity across headers, transport, cookies, DNS and
+            configuration; higher means more to fix.
           </p>
         </div>
       </section>

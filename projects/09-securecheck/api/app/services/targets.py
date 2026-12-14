@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 
 from app.db import connect
 from app.schemas import Challenge, Scan, Target, VerificationResult
+from app.services.passive import risk_band
 from app.services.verification import challenge_for, generate_token
 
 DEMO_USER_ID = "user_demo"
@@ -124,6 +125,7 @@ def _to_scan(row: sqlite3.Row) -> Scan:
         status=row["status"],
         score=row["score"],
         grade=row["grade"],
+        risk_band=risk_band(row["score"]),
         started_at=row["started_at"],
         finished_at=row["finished_at"],
         error=row["error"],

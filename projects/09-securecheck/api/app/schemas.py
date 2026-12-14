@@ -60,6 +60,7 @@ class Scan(BaseModel):
     status: str
     score: int | None
     grade: str | None
+    risk_band: str | None
     started_at: str
     finished_at: str | None
     error: str | None

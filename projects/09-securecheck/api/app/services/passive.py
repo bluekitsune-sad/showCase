@@ -623,6 +623,32 @@ def _grade(checks: list[CheckDraft]) -> str:
     return "F"
 
 
+SEVERITY_WEIGHTS = {"high": 25, "medium": 12, "low": 5}
+
+
+def risk_score(checks: list[CheckDraft]) -> int:
+    """Weighted 0–100 risk, where a higher number means more to fix."""
+
+    penalty = sum(
+        SEVERITY_WEIGHTS.get(finding.severity, 5)
+        for check in checks
+        for finding in check.findings
+    )
+    return min(100, penalty)
+
+
+def risk_band(score: int | None) -> str | None:
+    if score is None:
+        return None
+    if score >= 60:
+        return "High"
+    if score >= 35:
+        return "Elevated"
+    if score >= 15:
+        return "Moderate"
+    return "Low"
+
+
 def run_scan(scan_id: str, domain: str) -> None:
     """Run checks for a scan row and store the result.
 
@@ -638,6 +664,7 @@ def run_scan(scan_id: str, domain: str) -> None:
             state = _mock_state(domain)
         checks = _checks_from_state(state)
         grade = _grade(checks)
+        score = risk_score(checks)
     except Exception as exc:
         with connect() as connection:
             connection.execute(
@@ -677,8 +704,8 @@ def run_scan(scan_id: str, domain: str) -> None:
                     ),
                 )
         connection.execute(
-            "UPDATE scans SET status = 'completed', grade = ?, finished_at = ? WHERE id = ?",
-            (grade, now, scan_id),
+            "UPDATE scans SET status = 'completed', score = ?, grade = ?, finished_at = ? WHERE id = ?",
+            (score, grade, now, scan_id),
         )
         connection.execute(
             """
@@ -749,6 +776,7 @@ def get_scan_detail(scan_id: str) -> ScanDetail | None:
         status=row["status"],
         score=row["score"],
         grade=row["grade"],
+        risk_band=risk_band(row["score"]),
         started_at=row["started_at"],
         finished_at=row["finished_at"],
         error=row["error"],

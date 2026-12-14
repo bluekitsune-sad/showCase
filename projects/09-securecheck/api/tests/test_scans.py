@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from app.config import get_settings
 from app.main import app
-from app.services.passive import _checks_from_state
+from app.services.passive import _checks_from_state, risk_band
 
 
 @pytest.fixture
@@ -41,6 +41,8 @@ def test_scan_runs_passive_checks_and_grades_headers(client: TestClient) -> None
     scan = response.json()
     assert scan["status"] == "completed"
     assert scan["grade"] == "B"
+    assert scan["score"] == 5
+    assert scan["risk_band"] == "Low"
     assert scan["finished_at"] is not None
     categories = {check["category"] for check in scan["checks"]}
     assert categories == {"dns", "tls", "headers", "cookies", "configuration"}
@@ -59,6 +61,8 @@ def test_scan_detail_is_fetchable_and_lists_findings(client: TestClient) -> None
     assert body["domain"] == "northwind-studio.example"
     assert body["status"] == "completed"
     assert body["grade"] == "D"
+    assert body["score"] >= 60
+    assert body["risk_band"] == "High"
     severities = {finding["severity"] for finding in body["findings"]}
     assert "high" in severities
     assert any("cookie" in finding["title"].lower() for finding in body["findings"])
@@ -107,6 +111,18 @@ def test_no_cookies_set_is_not_a_finding() -> None:
     cookie_check = next(check for check in checks if check.category == "cookies")
     assert cookie_check.status == "pass"
     assert cookie_check.findings == []
+
+
+def test_risk_band_thresholds() -> None:
+    assert risk_band(None) is None
+    assert risk_band(0) == "Low"
+    assert risk_band(14) == "Low"
+    assert risk_band(15) == "Moderate"
+    assert risk_band(34) == "Moderate"
+    assert risk_band(35) == "Elevated"
+    assert risk_band(59) == "Elevated"
+    assert risk_band(60) == "High"
+    assert risk_band(100) == "High"
 
 
 def test_unreachable_endpoint_is_reported_once() -> None:

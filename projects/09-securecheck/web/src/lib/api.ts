@@ -51,6 +51,7 @@ export type Scan = {
   status: string;
   score: number | null;
   grade: string | null;
+  risk_band: string | null;
   started_at: string;
   finished_at: string | null;
   error: string | null;

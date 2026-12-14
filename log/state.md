@@ -8,8 +8,8 @@ role: builder
 run: 49403749410
 item: P09-5a
 branch: opencode/todo-49403749410-securecheck
-phase: implementing
-updated: 14 Dec 2026, 22:05 UTC
-next: compute weighted risk score in passive.run_scan, expose risk band in API, show on report
-notes: P09-5 split into P09-5a..d; implementing 5a this batch
+phase: committed
+updated: 14 Dec 2026, 22:12 UTC
+next: hand off P09-5a, then land on work
+notes: P09-5 split into P09-5a..d; P09-5a risk scoring implemented and checks pass
 ```

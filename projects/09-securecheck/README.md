@@ -110,6 +110,12 @@ Every request is a bounded read of a public endpoint, with a timeout, and a fail
 
 `SECURECHECK_SCAN_MODE` controls the provider. The default, `mock`, returns deterministic results offline, so the demo data produces varied grades and findings with no network. `real` uses dnspython, a TLS handshake and httpx to read the live endpoint, and is opt-in because it touches the network.
 
+### Risk scoring
+
+Each completed scan stores a 0–100 risk score where a higher number means more to fix. Every finding adds a weight by severity — high 25, medium 12, low 5 — capped at 100, so a report with one missing low-severity header stays low while a report with several high findings climbs quickly. The score maps to four bands: Low (0–14), Moderate (15–34), Elevated (35–59) and High (60–100).
+
+The header grade remains a narrow signal about the six browser security headers on the home page response. The risk score is the broader measure: it weighs findings from DNS, transport, cookies and public configuration as well. A failed scan has no score because it produced no findings.
+
 ### Dependency risk
 
 A `package.json` or `requirements.txt` can be uploaded on its own at `/dependencies`. The API reads the declared package names and versions, then matches them against a small advisory snapshot bundled with the service. Each match becomes a finding with a severity, the advisory identifier, a plain-English description and the fixed version to move to. Package names are normalised per ecosystem and ranges such as `^4.17.20` or `requests==2.30.0` are reduced to a concrete version before comparison.

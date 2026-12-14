@@ -194,6 +194,66 @@ code {
   color: var(--accent);
 }
 
+.graded__risk {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+
+.graded__risk-value {
+  margin: 0.15rem 0 0;
+  font-family: var(--serif);
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.graded__risk-value span {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.risk-band {
+  flex: none;
+  padding: 0.22rem 0.55rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.risk-band--low {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.risk-band--moderate {
+  border-color: var(--watch);
+  background: var(--watch-soft);
+  color: var(--watch);
+}
+
+.risk-band--elevated {
+  border-color: var(--watch);
+  background: var(--watch-soft);
+  color: var(--fail);
+}
+
+.risk-band--high {
+  border-color: var(--fail);
+  background: #f7e2e0;
+  color: var(--fail);
+}
+
 .graded__headline {
   margin: 0.9rem 0 1rem;
   font-family: var(--serif);
