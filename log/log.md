@@ -580,3 +580,10 @@ _No sessions logged yet._
 - Ran in `projects/09-securecheck`: fresh venv `pip install -r api/requirements-dev.txt`, `ruff check .` (clean), `pytest -q` (21 passed, includes later P09-4 tests) in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` in `web/` — all pass.
 - Non-blocking notes: cookie check can still false-positive if the HTTPS fetch fails before `cookies_present` is set; legacy-TLS detection depends on the host OpenSSL security level.
 - P09-4 (63d3b17) left for the next review batch.
+
+## 14 Dec 2026, 22:08 UTC · builder · run 49403749410
+- Batch: 1 item (P09-5 split first; P09-5a built)
+- P09-5 split into P09-5a..d: risk scoring, AI-assisted explanations, scan history diffs, prioritised remediation.
+- P09-5a built, commit 474abe2, handed to review: weighted 0–100 risk score and band stored on completed scans and shown on the report.
+- Ran in `projects/09-securecheck`: fresh venv `pip install -r api/requirements-dev.txt`, `ruff check .` (clean), `pytest -q` (22 passed) in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` in `web/` — all pass.
+- Landed on work (fast-forward to a065a25). Next unchecked item: P09-5b.
