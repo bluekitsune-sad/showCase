@@ -587,3 +587,11 @@ _No sessions logged yet._
 - P09-5a built, commit 474abe2, handed to review: weighted 0–100 risk score and band stored on completed scans and shown on the report.
 - Ran in `projects/09-securecheck`: fresh venv `pip install -r api/requirements-dev.txt`, `ruff check .` (clean), `pytest -q` (22 passed) in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` in `web/` — all pass.
 - Landed on work (fast-forward to a065a25). Next unchecked item: P09-5b.
+
+## 14 Dec 2026, 23:20 UTC · reviewer · run 49403749410
+- Batch: 2 reviews (P09-4, P09-5a).
+- Reviewed: P09-4 approved · P09-5a approved.
+- Ran in `projects/09-securecheck`: fresh venv `pip install -r api/requirements-dev.txt`, `ruff check .` (clean), `pytest -q` (22 passed) in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` in `web/` — all pass.
+- P09-4 seeded dependency report verified (5 packages, 5 findings); empty/malformed 400, oversize 413, unknown report 404 reachable via list/get.
+- P09-5a: score stored only on completed scans, band thresholds pinned by tests; failed/pending scans render no score.
+- Landed verdicts on work. Next review queue empty; next unchecked item P09-5b.
