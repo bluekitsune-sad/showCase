@@ -134,3 +134,66 @@ def test_unreachable_endpoint_is_reported_once() -> None:
     assert tls_checks[0].name == "TLS reachability"
     assert tls_checks[0].status == "fail"
     assert not any("Legacy" in check.name for check in tls_checks)
+
+
+def test_scan_history_lists_runs_with_score_change(client: TestClient) -> None:
+    target = verified_target(client)
+    first = client.post(f"/targets/{target['id']}/scans").json()
+    second = client.post(f"/targets/{target['id']}/scans").json()
+
+    response = client.get(f"/targets/{target['id']}/scans/history")
+
+    assert response.status_code == 200
+    history = response.json()
+    assert [entry["id"] for entry in history] == [second["id"], first["id"]]
+    newest, oldest = history
+    assert oldest["previous_scan_id"] is None
+    assert oldest["new_findings_count"] == len(first["findings"])
+    assert oldest["resolved_findings_count"] == 0
+    assert oldest["score_change"] is None
+    assert newest["previous_scan_id"] == first["id"]
+    assert newest["new_findings_count"] == 0
+    assert newest["resolved_findings_count"] == 0
+    assert newest["score_change"] == 0
+
+
+def test_scan_diff_reports_new_and_resolved_findings(client: TestClient) -> None:
+    from app.db import connect
+
+    target = verified_target(client)
+    first = client.post(f"/targets/{target['id']}/scans").json()
+    with connect() as connection:
+        connection.execute(
+            "UPDATE findings SET title = 'Old finding' WHERE scan_id = ?",
+            (first["id"],),
+        )
+    second = client.post(f"/targets/{target['id']}/scans").json()
+
+    response = client.get(f"/scans/{second['id']}/diff")
+
+    assert response.status_code == 200
+    diff = response.json()
+    assert diff["previous_scan_id"] == first["id"]
+    assert diff["score_change"] == 0
+    assert {finding["id"] for finding in diff["new_findings"]} == {
+        finding["id"] for finding in second["findings"]
+    }
+    assert {finding["title"] for finding in diff["resolved_findings"]} == {"Old finding"}
+    assert diff["persisting_count"] == 0
+
+
+def test_scan_diff_first_scan_has_no_previous(client: TestClient) -> None:
+    target = verified_target(client)
+    scan = client.post(f"/targets/{target['id']}/scans").json()
+
+    diff = client.get(f"/scans/{scan['id']}/diff").json()
+
+    assert diff["previous_scan_id"] is None
+    assert diff["resolved_findings"] == []
+    assert diff["new_findings"] == scan["findings"]
+    assert diff["score_change"] is None
+
+
+def test_missing_scan_diff_and_history_are_404(client: TestClient) -> None:
+    assert client.get("/scans/does-not-exist/diff").status_code == 404
+    assert client.get("/targets/does-not-exist/scans/history").status_code == 404

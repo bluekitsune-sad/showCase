@@ -87,6 +87,31 @@ export type ScanDetail = Scan & {
   findings: Finding[];
 };
 
+export type ScanHistoryEntry = {
+  id: string;
+  status: string;
+  score: number | null;
+  grade: string | null;
+  risk_band: string | null;
+  started_at: string;
+  finished_at: string | null;
+  previous_scan_id: string | null;
+  new_findings_count: number;
+  resolved_findings_count: number;
+  score_change: number | null;
+};
+
+export type ScanDiff = {
+  scan_id: string;
+  previous_scan_id: string | null;
+  current_score: number | null;
+  previous_score: number | null;
+  score_change: number | null;
+  new_findings: Finding[];
+  resolved_findings: Finding[];
+  persisting_count: number;
+};
+
 export type DependencyFinding = {
   package: string;
   ecosystem: string;
@@ -174,6 +199,14 @@ export async function createScan(id: string): Promise<ScanDetail> {
 
 export async function getScan(id: string): Promise<ScanDetail> {
   return request<ScanDetail>(`/scans/${id}`);
+}
+
+export async function listScanHistory(targetId: string): Promise<ScanHistoryEntry[]> {
+  return request<ScanHistoryEntry[]>(`/targets/${targetId}/scans/history`);
+}
+
+export async function getScanDiff(scanId: string): Promise<ScanDiff> {
+  return request<ScanDiff>(`/scans/${scanId}/diff`);
 }
 
 export async function listDependencyReports(): Promise<DependencyReport[]> {

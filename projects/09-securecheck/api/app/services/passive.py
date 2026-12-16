@@ -16,7 +16,7 @@ from datetime import UTC, datetime
 
 from app.config import get_settings
 from app.db import connect
-from app.schemas import Check, Finding, ScanDetail
+from app.schemas import Check, Finding, ScanDetail, ScanDiff, ScanHistoryEntry
 from app.services import explanations
 from app.services.verification import ensure_public
 
@@ -791,3 +791,137 @@ def get_scan_detail(scan_id: str) -> ScanDetail | None:
             for finding_row in finding_rows
         ],
     )
+
+
+def _findings_for_scan(connection, scan_id: str) -> list[Finding]:
+    rows = connection.execute(
+        """
+        SELECT * FROM findings
+         WHERE scan_id = ?
+         ORDER BY CASE severity WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END, rowid
+        """,
+        (scan_id,),
+    ).fetchall()
+    return [_finding_row(row) for row in rows]
+
+
+def _finding_identities(connection, scan_id: str) -> set[tuple[str, str]]:
+    rows = connection.execute(
+        "SELECT category, title FROM findings WHERE scan_id = ?",
+        (scan_id,),
+    ).fetchall()
+    return {(row["category"], row["title"]) for row in rows}
+
+
+def _previous_completed_scan(connection, row):
+    """The last completed scan on the same target, before this one started."""
+
+    if row["status"] != "completed":
+        return None
+    return connection.execute(
+        """
+        SELECT * FROM scans
+         WHERE target_id = ?
+           AND status = 'completed'
+           AND started_at < ?
+         ORDER BY started_at DESC
+         LIMIT 1
+        """,
+        (row["target_id"], row["started_at"]),
+    ).fetchone()
+
+
+def _score_change(current, previous) -> int | None:
+    if previous is None or current["score"] is None or previous["score"] is None:
+        return None
+    return current["score"] - previous["score"]
+
+
+def _diff_counts(connection, current_row, previous_row) -> tuple[int, int, int | None]:
+    current = _finding_identities(connection, current_row["id"])
+    if previous_row is None:
+        return len(current), 0, None
+    previous = _finding_identities(connection, previous_row["id"])
+    return len(current - previous), len(previous - current), _score_change(current_row, previous_row)
+
+
+def get_scan_diff(scan_id: str) -> ScanDiff | None:
+    """New and resolved findings, plus the score change, against the prior run."""
+
+    with connect() as connection:
+        row = connection.execute("SELECT * FROM scans WHERE id = ?", (scan_id,)).fetchone()
+        if row is None:
+            return None
+        previous = _previous_completed_scan(connection, row)
+        current_findings = _findings_for_scan(connection, scan_id)
+        previous_findings = _findings_for_scan(connection, previous["id"]) if previous else []
+
+    current_ids = {(finding.category, finding.title) for finding in current_findings}
+    previous_ids = {(finding.category, finding.title) for finding in previous_findings}
+
+    current_explanations = explanations.get_explanations(scan_id)
+    previous_explanations = (
+        explanations.get_explanations(previous["id"]) if previous else {}
+    )
+
+    new_findings = [
+        finding.model_copy(
+            update={"explanation": current_explanations.get(finding.id)}
+        )
+        for finding in current_findings
+        if (finding.category, finding.title) not in previous_ids
+    ]
+    resolved_findings = [
+        finding.model_copy(
+            update={"explanation": previous_explanations.get(finding.id)}
+        )
+        for finding in previous_findings
+        if (finding.category, finding.title) not in current_ids
+    ]
+
+    return ScanDiff(
+        scan_id=row["id"],
+        previous_scan_id=previous["id"] if previous else None,
+        current_score=row["score"],
+        previous_score=previous["score"] if previous else None,
+        score_change=_score_change(row, previous),
+        new_findings=new_findings,
+        resolved_findings=resolved_findings,
+        persisting_count=len(current_findings) - len(new_findings),
+    )
+
+
+def list_scan_history(target_id: str) -> list[ScanHistoryEntry]:
+    """Every scan for a target, newest first, with its diff against the prior run."""
+
+    with connect() as connection:
+        rows = connection.execute(
+            "SELECT * FROM scans WHERE target_id = ? ORDER BY started_at ASC",
+            (target_id,),
+        ).fetchall()
+        entries: list[ScanHistoryEntry] = []
+        last_completed = None
+        for row in rows:
+            if row["status"] == "completed":
+                new_count, resolved_count, change = _diff_counts(connection, row, last_completed)
+                previous_id = last_completed["id"] if last_completed else None
+                last_completed = row
+            else:
+                new_count, resolved_count, change = 0, 0, None
+                previous_id = last_completed["id"] if last_completed else None
+            entries.append(
+                ScanHistoryEntry(
+                    id=row["id"],
+                    status=row["status"],
+                    score=row["score"],
+                    grade=row["grade"],
+                    risk_band=risk_band(row["score"]),
+                    started_at=row["started_at"],
+                    finished_at=row["finished_at"],
+                    previous_scan_id=previous_id,
+                    new_findings_count=new_count,
+                    resolved_findings_count=resolved_count,
+                    score_change=change,
+                )
+            )
+    return list(reversed(entries))

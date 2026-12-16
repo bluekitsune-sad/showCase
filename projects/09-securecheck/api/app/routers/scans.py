@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, HTTPException
 
-from app.schemas import Scan, ScanDetail
+from app.schemas import Scan, ScanDetail, ScanDiff, ScanHistoryEntry
 from app.services import passive
 from app.services import targets as target_service
 
@@ -33,6 +33,22 @@ def list_scans(target_id: str) -> list[Scan]:
     if row is None:
         raise HTTPException(status_code=404, detail="Target not found.")
     return target_service.list_scans(target_id)
+
+
+@router.get("/targets/{target_id}/scans/history", response_model=list[ScanHistoryEntry])
+def get_scan_history(target_id: str) -> list[ScanHistoryEntry]:
+    row = target_service.get_target_row(target_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Target not found.")
+    return passive.list_scan_history(target_id)
+
+
+@router.get("/scans/{scan_id}/diff", response_model=ScanDiff)
+def get_scan_diff(scan_id: str) -> ScanDiff:
+    diff = passive.get_scan_diff(scan_id)
+    if diff is None:
+        raise HTTPException(status_code=404, detail="Scan not found.")
+    return diff
 
 
 @router.get("/scans/{scan_id}", response_model=ScanDetail)

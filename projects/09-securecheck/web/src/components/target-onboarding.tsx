@@ -1,13 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import {
   createScan,
   createTarget,
+  listScanHistory,
   listTargets,
   verifyTarget,
+  type ScanHistoryEntry,
   type Target,
   type TargetState,
   type VerificationMethod,
@@ -39,6 +42,48 @@ const methodLabel: Record<VerificationMethod, string> = {
 
 type Notice = { kind: "info" | "success" | "error"; text: string };
 
+const historyStatus: Record<string, string> = {
+  completed: "Completed",
+  failed: "Failed",
+  queued: "Queued",
+};
+
+function formatScanDate(value: string | null): string {
+  if (!value) {
+    return "In progress";
+  }
+  return new Date(value).toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "UTC",
+  });
+}
+
+function scoreChangeText(entry: ScanHistoryEntry): string {
+  if (entry.status === "failed") {
+    return "Scan failed";
+  }
+  if (entry.status !== "completed") {
+    return "In progress";
+  }
+  if (entry.previous_scan_id === null) {
+    return `First scan · ${entry.new_findings_count} ${
+      entry.new_findings_count === 1 ? "finding" : "findings"
+    }`;
+  }
+  const change =
+    entry.score_change === null
+      ? "score unavailable"
+      : entry.score_change === 0
+        ? "score unchanged"
+        : entry.score_change > 0
+          ? `score +${entry.score_change}`
+          : `score ${entry.score_change}`;
+  return `${entry.new_findings_count} new · ${entry.resolved_findings_count} resolved · ${change}`;
+}
+
 export function TargetOnboarding() {
   const router = useRouter();
   const [targets, setTargets] = useState<Target[]>([]);
@@ -50,18 +95,34 @@ export function TargetOnboarding() {
   const [formError, setFormError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notices, setNotices] = useState<Record<string, Notice>>({});
+  const [histories, setHistories] = useState<Record<string, ScanHistoryEntry[]>>({});
+
+  const loadHistories = useCallback(async (items: Target[]) => {
+    const entries = await Promise.all(
+      items.map(async (target) => {
+        try {
+          return [target.id, await listScanHistory(target.id)] as const;
+        } catch {
+          return [target.id, []] as const;
+        }
+      }),
+    );
+    setHistories(Object.fromEntries(entries));
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
     setLoadError(null);
     try {
-      setTargets(await listTargets());
+      const items = await listTargets();
+      setTargets(items);
+      void loadHistories(items);
     } catch (error: unknown) {
       setLoadError(error instanceof Error ? error.message : "Could not load your targets.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [loadHistories]);
 
   useEffect(() => {
     let active = true;
@@ -70,6 +131,7 @@ export function TargetOnboarding() {
         if (active) {
           setTargets(items);
           setLoadError(null);
+          void loadHistories(items);
         }
       })
       .catch((error: unknown) => {
@@ -85,7 +147,7 @@ export function TargetOnboarding() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [loadHistories]);
 
   function setNotice(id: string, notice: Notice) {
     setNotices((current) => ({ ...current, [id]: notice }));
@@ -307,6 +369,32 @@ export function TargetOnboarding() {
                     Scanning stays blocked on the server until ownership is verified.
                   </p>
                 )}
+
+                <div className="target__history">
+                  <p className="target__label">Scan history</p>
+                  {histories[target.id] && histories[target.id].length > 0 ? (
+                    <ul className="history">
+                      {histories[target.id].map((entry) => (
+                        <li key={entry.id} className="history__row">
+                          <Link className="history__link" href={`/scans/${entry.id}`}>
+                            <span className="history__date">{formatScanDate(entry.finished_at)}</span>
+                            <span className="history__grade">
+                              Grade {entry.grade ?? "—"}
+                            </span>
+                          </Link>
+                          <span className="history__meta">{scoreChangeText(entry)}</span>
+                          <span className="history__status">{historyStatus[entry.status] ?? entry.status}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="target__hint">
+                      {histories[target.id]
+                        ? "No scans yet. Start a passive scan once ownership is verified."
+                        : "Loading scan history…"}
+                    </p>
+                  )}
+                </div>
               </li>
             );
           })}

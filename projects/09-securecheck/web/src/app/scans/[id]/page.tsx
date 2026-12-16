@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { getScan, type Check, type Finding, type ScanDetail } from "@/lib/api";
+import { getScan, getScanDiff, type Check, type Finding, type ScanDetail, type ScanDiff } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
@@ -90,7 +90,84 @@ function CheckList({ checks }: { checks: Check[] }) {
   );
 }
 
-function Report({ scan }: { scan: ScanDetail }) {
+function ChangeList({
+  findings,
+  empty,
+}: {
+  findings: Finding[];
+  empty: string;
+}) {
+  if (findings.length === 0) {
+    return <p className="report__empty">{empty}</p>;
+  }
+  return (
+    <ul className="changes__list">
+      {findings.map((finding) => (
+        <li key={finding.id} className="changes__item">
+          <span className={severityClass(finding.severity)}>{finding.severity}</span>
+          <span>{finding.title}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Changes({ diff }: { diff: ScanDiff }) {
+  if (!diff.previous_scan_id) {
+    return (
+      <section className="report__section" aria-labelledby="changes-title">
+        <h2 id="changes-title" className="report__heading">
+          Changes since the previous scan
+        </h2>
+        <p className="report__empty">
+          This is the first completed scan for this target, so there is no earlier run to compare
+          against yet.
+        </p>
+      </section>
+    );
+  }
+
+  const changeLabel =
+    diff.score_change === null
+      ? "The risk score could not be compared."
+      : diff.score_change === 0
+        ? "The risk score is unchanged"
+        : diff.score_change > 0
+          ? `The risk score rose ${diff.score_change} points`
+          : `The risk score fell ${Math.abs(diff.score_change)} points`;
+
+  return (
+    <section className="report__section" aria-labelledby="changes-title">
+      <h2 id="changes-title" className="report__heading">
+        Changes since the previous scan
+      </h2>
+      <p className="changes__summary">
+        {changeLabel} ({diff.previous_score ?? "—"} → {diff.current_score ?? "—"}).{" "}
+        {diff.persisting_count}{" "}
+        {diff.persisting_count === 1 ? "finding carries" : "findings carry"} over from the previous
+        run.
+      </p>
+      <div className="changes__grid">
+        <div className="changes__group">
+          <h3 className="report__group-title">New findings ({diff.new_findings.length})</h3>
+          <ChangeList
+            findings={diff.new_findings}
+            empty="No new findings appeared since the previous scan."
+          />
+        </div>
+        <div className="changes__group">
+          <h3 className="report__group-title">Resolved findings ({diff.resolved_findings.length})</h3>
+          <ChangeList
+            findings={diff.resolved_findings}
+            empty="Nothing from the previous scan has been resolved yet."
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Report({ scan, diff }: { scan: ScanDetail; diff: ScanDiff | null }) {
   const grouped = categories
     .map((category) => ({
       ...category,
@@ -147,6 +224,8 @@ function Report({ scan }: { scan: ScanDetail }) {
           </p>
         </div>
       </section>
+
+      {diff ? <Changes diff={diff} /> : null}
 
       <section className="report__section" aria-labelledby="findings-title">
         <h2 id="findings-title" className="report__heading">
@@ -210,10 +289,18 @@ function FailedReport({ scan }: { scan: ScanDetail }) {
 export default async function ScanReportPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   let scan: ScanDetail | null = null;
+  let diff: ScanDiff | null = null;
   let error: string | null = null;
 
   try {
     scan = await getScan(id);
+    if (scan.status === "completed") {
+      try {
+        diff = await getScanDiff(id);
+      } catch {
+        diff = null;
+      }
+    }
   } catch (caught: unknown) {
     error = caught instanceof Error ? caught.message : "The report could not be loaded.";
   }
@@ -242,7 +329,7 @@ export default async function ScanReportPage({ params }: { params: Promise<{ id:
         scan.status === "failed" ? (
           <FailedReport scan={scan} />
         ) : (
-          <Report scan={scan} />
+          <Report scan={scan} diff={diff} />
         )
       ) : (
         <section className="onboard" aria-labelledby="report-missing">

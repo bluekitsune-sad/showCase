@@ -96,6 +96,31 @@ class ScanDetail(Scan):
     findings: list[Finding]
 
 
+class ScanHistoryEntry(BaseModel):
+    id: str
+    status: str
+    score: int | None
+    grade: str | None
+    risk_band: str | None
+    started_at: str
+    finished_at: str | None
+    previous_scan_id: str | None
+    new_findings_count: int
+    resolved_findings_count: int
+    score_change: int | None
+
+
+class ScanDiff(BaseModel):
+    scan_id: str
+    previous_scan_id: str | None
+    current_score: int | None
+    previous_score: int | None
+    score_change: int | None
+    new_findings: list[Finding]
+    resolved_findings: list[Finding]
+    persisting_count: int
+
+
 class DependencyFinding(BaseModel):
     package: str
     ecosystem: str

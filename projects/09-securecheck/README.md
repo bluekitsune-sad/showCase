@@ -116,6 +116,12 @@ Each completed scan stores a 0–100 risk score where a higher number means more
 
 The header grade remains a narrow signal about the six browser security headers on the home page response. The risk score is the broader measure: it weighs findings from DNS, transport, cookies and public configuration as well. A failed scan has no score because it produced no findings.
 
+### Scan history and diffs
+
+Every target keeps its scan history, newest first, on the targets page. Each completed run is compared with the previous completed scan on the same target, matching findings by category and title: the list shows how many findings are new, how many the earlier run had that are now resolved, and how the risk score moved.
+
+Opening a report adds a "Changes since the previous scan" section with the score change, the findings that appeared since the last run and the ones that are now resolved. The first completed scan for a target says so instead of inventing a comparison, and a failed run never counts as the prior completed scan. `GET /targets/{id}/scans/history` returns the list and `GET /scans/{id}/diff` returns the detail for one run.
+
 ### Plain-English explanations
 
 Every finding carries a short explanation written for a non-technical owner: what the issue means, why it matters, and what to do. The default provider is a deterministic mock, so the demo explains the actual finding — its evidence and its fix — offline with no key and no spend. Each explanation is stored once per finding, so reopening a report shows the same text instead of regenerating it.
