@@ -579,3 +579,14 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 
 - **Reviewed:** 2026-12-16
 - **Verdict notes:** Re-ran `pip install -r requirements.txt -r requirements-dev.txt`, `python -m ruff check .` (clean) and `python -m pytest -q` (26 passed) in `api/`; `npm install`, `npm run lint`, `npm run typecheck` in `web/` — all pass. Read `services/explanations.py`, the `passive.py` diff, `db.py`, `config.py`, `schemas.py`, the report page and `test_explanations.py`. Correctness: `run_scan` calls `explain_scan` after the findings and completed status are written, so the mock explanation restates the actual finding (evidence + remediation) and is stored once per finding; `get_explanations` joins on `scan_id` and `get_scan_detail` attaches it, while a failed scan simply has no explanation. `MockExplainer` is the default whenever `ai_provider == "mock"` or no key is set, and `OpenAIExplainer` falls back to the deterministic text with `provider = "mock-fallback"` on any error, so a finding is never left unexplained. The `finding_explanations` table exists in `db.py` with a cascading FK, and `connect()` commits on success, so persisted rows survive. Tests pin the mock determinism, per-finding coverage, persistence, and the no-key fallback. Safety: the API key comes only from env, no secret or real data is committed, and no control is weakened. Honesty: the README plain-English section matches the code (mock default, per-finding persistence, OpenAI opt-in with fallback). Only project files plus `log/state.md` changed; no `.github` edits, no cross-project imports, README voice clean. Approved, no findings.
+
+### P09-5c · round 1 — Scan history and run-to-run diffs
+
+- **Built:** 16 Dec 2026, 15:57 UTC
+- **Commit:** `09fa027` — P09-5c: add scan history and run-to-run diffs
+- **Scope:** `GET /targets/{id}/scans/history` lists each scan newest first with new/resolved counts and score change against the prior completed scan; `GET /scans/{id}/diff` returns new and resolved findings plus score change; targets page shows a scan history list per target; report page adds a "Changes since the previous scan" section (first-scan and clean states included); README documents the behaviour
+- **Checked by builder:** `ruff check .`, `pytest -q` (30 passed) in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` in `web/` — all pass
+- **Review:** needed
+
+- **Reviewed:** —
+- **Verdict notes:** —
