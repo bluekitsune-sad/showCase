@@ -618,3 +618,8 @@ _No sessions logged yet._
 - Re-ran in `projects/09-securecheck`: fresh venv from `api/requirements.txt` + `requirements-dev.txt`, `python -m ruff check .` (clean), `python -m pytest -q` (30 passed) in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` in `web/` — all pass.
 - Checked history ordering/score change, new+resolved diff, first-scan and failed-run handling, explanation attachment, empty/loading states, README honesty; no blocking findings. Non-blocking: history fetch errors read as "No scans yet".
 - Landed verdict on work. Next review queue empty; next unchecked item P09-5d.
+
+## 16 December 2026, 23:27 UTC · builder · run 49930514461
+- Batch: 1 item (limit 1)
+- P09-5d built (prioritised fix-first remediation plan with clean state; commit 5ed029e), handed to review
+- Landed on work (4aa401e). Next unchecked item: P09-6.
