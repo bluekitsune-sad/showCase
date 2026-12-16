@@ -612,3 +612,9 @@ _No sessions logged yet._
 - Batch: 1 item
 - P09-5c built (scan history + run-to-run diffs; commit 09fa027), handed to review
 - Landed on work (4d2335c). Next unchecked item: P09-5d.
+
+## 16 Dec 2026, 16:20 UTC · reviewer · run 49837927993
+- Reviewed: P09-5c approved (round 1).
+- Re-ran in `projects/09-securecheck`: fresh venv from `api/requirements.txt` + `requirements-dev.txt`, `python -m ruff check .` (clean), `python -m pytest -q` (30 passed) in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` in `web/` — all pass.
+- Checked history ordering/score change, new+resolved diff, first-scan and failed-run handling, explanation attachment, empty/loading states, README honesty; no blocking findings. Non-blocking: history fetch errors read as "No scans yet".
+- Landed verdict on work. Next review queue empty; next unchecked item P09-5d.
