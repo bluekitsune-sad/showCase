@@ -568,3 +568,14 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 
 - **Reviewed:** 2026-12-14
 - **Verdict notes:** Same independent run as P09-4 above on the `work` tip (`b71dd5e`): `ruff check .` clean and `pytest -q` 22 passed in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` in `web/` all pass. Read the diff and `risk_score`/`risk_band` in `services/passive.py`: the weighted sum (high 25, medium 12, low 5, unknown 5) is capped at 100, `run_scan` stores it only on the completed path, and the band thresholds match the README (Low 0–14, Moderate 15–34, Elevated 35–59, High 60–100). `risk_band` is added to `Scan` and populated in both `_to_scan` (list/create) and `get_scan_detail`; a scan with a null score (pending/failed) yields `None`, which the report renders as "—" / "Unknown". The `test_scans` assertions confirm a one-finding scan scores 5 (Low) and the seeded multi-finding scan scores ≥60 (High), and `test_risk_band_thresholds` pins every boundary. The web report adds the score plus a text-labelled band badge (not colour-only), reusing tokens that exist in `globals.css`. Seeded scans go through `create_scan` + `run_scan`, so demo reports carry a real score. No secrets, synthetic data only, nothing outside the project, no `.github` changes; README voice is clean. Approved, no findings.
+
+### P09-5b · round 1 — Plain-English finding explanations
+
+- **Built:** 16 Dec 2026, 01:02 UTC
+- **Commit:** `79b9322` — P09-5b: add plain-English finding explanations
+- **Scope:** New `explanations` service with a deterministic mock provider (default) and an OpenAI-compatible provider opt-in via `SECURECHECK_AI_PROVIDER`/`SECURECHECK_AI_API_KEY`, falling back to the mock on error; one explanation persisted per finding in `finding_explanations`; `Finding` gains an `explanation` field returned on the scan detail; the report renders it under each finding; README documents the behaviour
+- **Checked by builder:** `python -m ruff check .`, `python -m pytest -q` (26 passed) in `api/`; `npm install`, `npm run lint`, `npm run typecheck` in `web/` — all pass
+- **Review:** needed
+
+- **Reviewed:** —
+- **Verdict notes:** —

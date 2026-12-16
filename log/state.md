@@ -8,8 +8,8 @@ role: builder
 run: 49688157912
 item: P09-5b
 branch: opencode/todo-49688157912-p09-5b
-phase: committed
+phase: handoff-committed
 updated: 16 Dec 2026, 01:02 UTC
-next: mark P09-5b done and request review
+next: land branch on work
 notes: mock provider default, real provider opt-in via env
 ```
