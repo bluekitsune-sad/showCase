@@ -601,3 +601,9 @@ _No sessions logged yet._
 - P09-5b built, commit 79b9322, handed to review: per-finding plain-English explanations from a deterministic mock provider (default), persisted in `finding_explanations`, shown on the report, with an OpenAI-compatible provider opt-in and mock fallback.
 - Ran in `projects/09-securecheck`: `pip install -r api/requirements-dev.txt`, `python -m ruff check .` (clean), `python -m pytest -q` (26 passed) in `api/`; `npm install`, `npm run lint`, `npm run typecheck` in `web/` — all pass.
 - Landed on work (fast-forward to 6404d2f). Next unchecked item: P09-5c.
+
+## 16 Dec 2026, 01:12 UTC · reviewer · run 49688157912
+- Reviewed: P09-5b approved (round 1).
+- Re-ran in `projects/09-securecheck`: `pip install -r api/requirements.txt -r api/requirements-dev.txt`, `python -m ruff check .` (clean), `python -m pytest -q` (26 passed) in `api/`; `npm install`, `npm run lint`, `npm run typecheck` in `web/`.
+- Checked explanation persistence, mock default, no-key/error fallback, report rendering, table FK/cascade, README honesty; no findings.
+- Landed verdict on work. Next review queue empty; next unchecked item P09-5c.
