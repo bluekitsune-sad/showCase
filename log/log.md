@@ -607,3 +607,8 @@ _No sessions logged yet._
 - Re-ran in `projects/09-securecheck`: `pip install -r api/requirements.txt -r api/requirements-dev.txt`, `python -m ruff check .` (clean), `python -m pytest -q` (26 passed) in `api/`; `npm install`, `npm run lint`, `npm run typecheck` in `web/`.
 - Checked explanation persistence, mock default, no-key/error fallback, report rendering, table FK/cascade, README honesty; no findings.
 - Landed verdict on work. Next review queue empty; next unchecked item P09-5c.
+
+## 16 December 2026, 15:57 UTC · builder · run 49837927993
+- Batch: 1 item
+- P09-5c built (scan history + run-to-run diffs; commit 09fa027), handed to review
+- Landed on work (4d2335c). Next unchecked item: P09-5d.

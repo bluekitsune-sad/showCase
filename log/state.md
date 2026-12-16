@@ -3,13 +3,13 @@
 The checkpoint. Whoever ran last wrote it, and whoever runs next reads it **before doing anything else**. Rewrite this file, never append.
 
 ```
-status: building
-role: builder
+status: idle
+role: -
 run: 49837927993
-item: P09-5c
-branch: opencode/todo-49837927993-p09-5c
-phase: landing
+item: -
+branch: -
+phase: -
 updated: 16 Dec 2026, 15:57 UTC
-next: merge into work and push
-notes: P09-5c work at 09fa027; awaiting review
+next: P09-5d
+notes: P09-5c landed on work, awaiting review
 ```
