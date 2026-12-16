@@ -1,6 +1,14 @@
 import Link from "next/link";
 
-import { getScan, getScanDiff, type Check, type Finding, type ScanDetail, type ScanDiff } from "@/lib/api";
+import {
+  getScan,
+  getScanDiff,
+  type Check,
+  type Finding,
+  type RemediationStep,
+  type ScanDetail,
+  type ScanDiff,
+} from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
@@ -70,6 +78,48 @@ function Findings({ findings }: { findings: Finding[] }) {
         </li>
       ))}
     </ol>
+  );
+}
+
+function FixFirst({ steps }: { steps: RemediationStep[] }) {
+  return (
+    <section className="report__section" aria-labelledby="fix-first-title">
+      <h2 id="fix-first-title" className="report__heading">
+        Fix first
+      </h2>
+      {steps.length === 0 ? (
+        <p className="report__empty">
+          Nothing to fix. Every passive check in this pass came back clean, so there is no
+          remediation plan for this scan.
+        </p>
+      ) : (
+        <>
+          <p className="plan__intro">
+            Work down this list in order. High-severity items come first, and each step reuses the
+            fix from the finding below.
+          </p>
+          <ol className="plan">
+            {steps.map((step) => (
+              <li key={step.priority} className="plan__item">
+                <span className="plan__number" aria-hidden="true">
+                  {step.priority}
+                </span>
+                <div className="plan__body">
+                  <div className="plan__head">
+                    <h3 className="plan__title">
+                      <span className="sr-only">Step {step.priority}: </span>
+                      {step.title}
+                    </h3>
+                    <span className={severityClass(step.severity)}>{step.severity}</span>
+                  </div>
+                  <p className="plan__fix">{step.remediation}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+    </section>
   );
 }
 
@@ -226,6 +276,8 @@ function Report({ scan, diff }: { scan: ScanDetail; diff: ScanDiff | null }) {
       </section>
 
       {diff ? <Changes diff={diff} /> : null}
+
+      <FixFirst steps={scan.remediation_plan} />
 
       <section className="report__section" aria-labelledby="findings-title">
         <h2 id="findings-title" className="report__heading">

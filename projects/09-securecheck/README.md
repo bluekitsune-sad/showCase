@@ -116,6 +116,8 @@ Each completed scan stores a 0–100 risk score where a higher number means more
 
 The header grade remains a narrow signal about the six browser security headers on the home page response. The risk score is the broader measure: it weighs findings from DNS, transport, cookies and public configuration as well. A failed scan has no score because it produced no findings.
 
+Every completed report opens with a prioritised "Fix first" plan. Each finding becomes one numbered step ordered high, medium, then low severity, reusing that finding's existing remediation text so the owner can work straight down the list. A scan with no findings shows a clean-state message instead of an empty plan.
+
 ### Scan history and diffs
 
 Every target keeps its scan history, newest first, on the targets page. Each completed run is compared with the previous completed scan on the same target, matching findings by category and title: the list shows how many findings are new, how many the earlier run had that are now resolved, and how the risk score moved.

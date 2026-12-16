@@ -90,10 +90,19 @@ class Finding(BaseModel):
     explanation: str | None = None
 
 
+class RemediationStep(BaseModel):
+    priority: int
+    title: str
+    severity: str
+    category: str
+    remediation: str
+
+
 class ScanDetail(Scan):
     domain: str
     checks: list[Check]
     findings: list[Finding]
+    remediation_plan: list[RemediationStep] = Field(default_factory=list)
 
 
 class ScanHistoryEntry(BaseModel):

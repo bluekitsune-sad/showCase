@@ -10,7 +10,8 @@ from fastapi.testclient import TestClient
 
 from app.config import get_settings
 from app.main import app
-from app.services.passive import _checks_from_state, risk_band
+from app.schemas import Finding
+from app.services.passive import _checks_from_state, build_remediation_plan, risk_band
 
 
 @pytest.fixture
@@ -197,3 +198,52 @@ def test_scan_diff_first_scan_has_no_previous(client: TestClient) -> None:
 def test_missing_scan_diff_and_history_are_404(client: TestClient) -> None:
     assert client.get("/scans/does-not-exist/diff").status_code == 404
     assert client.get("/targets/does-not-exist/scans/history").status_code == 404
+
+
+def test_scan_detail_includes_prioritised_remediation_plan(client: TestClient) -> None:
+    target = verified_target(client, domain="northwind-studio.example")
+    scan = client.post(f"/targets/{target['id']}/scans").json()
+
+    plan = scan["remediation_plan"]
+
+    assert [step["priority"] for step in plan] == list(range(1, len(plan) + 1))
+    ranks = [{"high": 0, "medium": 1, "low": 2}[step["severity"]] for step in plan]
+    assert ranks == sorted(ranks)
+    findings_by_title = {finding["title"]: finding for finding in scan["findings"]}
+    assert {step["title"] for step in plan} == set(findings_by_title)
+    for step in plan:
+        finding = findings_by_title[step["title"]]
+        assert step["remediation"] == finding["remediation"]
+        assert step["severity"] == finding["severity"]
+        assert step["category"] == finding["category"]
+
+
+def test_remediation_plan_is_empty_when_there_are_no_findings() -> None:
+    assert build_remediation_plan([]) == []
+
+
+def test_remediation_plan_orders_by_severity_and_uses_remediation() -> None:
+    def finding(title: str, severity: str) -> Finding:
+        return Finding(
+            id=title,
+            scan_id="scan",
+            check_id=None,
+            title=title,
+            severity=severity,
+            category="headers",
+            evidence="evidence",
+            remediation=f"Fix {title}.",
+            created_at="2026-12-16T00:00:00Z",
+        )
+
+    plan = build_remediation_plan(
+        [finding("Low item", "low"), finding("High item", "high"), finding("Medium item", "medium")]
+    )
+
+    assert [step.title for step in plan] == ["High item", "Medium item", "Low item"]
+    assert [step.priority for step in plan] == [1, 2, 3]
+    assert [step.remediation for step in plan] == [
+        "Fix High item.",
+        "Fix Medium item.",
+        "Fix Low item.",
+    ]
