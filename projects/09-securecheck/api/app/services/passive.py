@@ -16,7 +16,14 @@ from datetime import UTC, datetime
 
 from app.config import get_settings
 from app.db import connect
-from app.schemas import Check, Finding, ScanDetail, ScanDiff, ScanHistoryEntry
+from app.schemas import (
+    Check,
+    Finding,
+    RemediationStep,
+    ScanDetail,
+    ScanDiff,
+    ScanHistoryEntry,
+)
 from app.services import explanations
 from app.services.verification import ensure_public
 
@@ -748,6 +755,26 @@ def _finding_row(row, explanation: str | None = None) -> Finding:
     )
 
 
+SEVERITY_RANK = {"high": 0, "medium": 1, "low": 2}
+
+
+def build_remediation_plan(findings: list[Finding]) -> list[RemediationStep]:
+    ordered = sorted(
+        findings,
+        key=lambda finding: SEVERITY_RANK.get(finding.severity, len(SEVERITY_RANK)),
+    )
+    return [
+        RemediationStep(
+            priority=index,
+            title=finding.title,
+            severity=finding.severity,
+            category=finding.category,
+            remediation=finding.remediation,
+        )
+        for index, finding in enumerate(ordered, start=1)
+    ]
+
+
 def get_scan_detail(scan_id: str) -> ScanDetail | None:
     with connect() as connection:
         row = connection.execute(
@@ -774,6 +801,10 @@ def get_scan_detail(scan_id: str) -> ScanDetail | None:
             (scan_id,),
         ).fetchall()
     explanation_by_finding = explanations.get_explanations(scan_id)
+    findings = [
+        _finding_row(finding_row, explanation_by_finding.get(finding_row["id"]))
+        for finding_row in finding_rows
+    ]
     return ScanDetail(
         id=row["id"],
         target_id=row["target_id"],
@@ -786,10 +817,8 @@ def get_scan_detail(scan_id: str) -> ScanDetail | None:
         finished_at=row["finished_at"],
         error=row["error"],
         checks=[_check_row(check_row) for check_row in check_rows],
-        findings=[
-            _finding_row(finding_row, explanation_by_finding.get(finding_row["id"]))
-            for finding_row in finding_rows
-        ],
+        findings=findings,
+        remediation_plan=build_remediation_plan(findings),
     )
 
 

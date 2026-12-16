@@ -81,10 +81,19 @@ export type Finding = {
   explanation: string | null;
 };
 
+export type RemediationStep = {
+  priority: number;
+  title: string;
+  severity: string;
+  category: string;
+  remediation: string;
+};
+
 export type ScanDetail = Scan & {
   domain: string;
   checks: Check[];
   findings: Finding[];
+  remediation_plan: RemediationStep[];
 };
 
 export type ScanHistoryEntry = {
