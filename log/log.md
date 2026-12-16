@@ -623,3 +623,9 @@ _No sessions logged yet._
 - Batch: 1 item (limit 1)
 - P09-5d built (prioritised fix-first remediation plan with clean state; commit 5ed029e), handed to review
 - Landed on work (4aa401e). Next unchecked item: P09-6.
+
+## 16 December 2026, 23:52 UTC · reviewer · run 49930514461
+- Reviewed: P09-5d approved (round 1).
+- Re-ran in `projects/09-securecheck`: fresh venv from `api/requirements.txt` + `requirements-dev.txt`, `python -m ruff check .` (clean), `python -m pytest -q` (33 passed) in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` in `web/` — all pass.
+- Checked severity ordering, remediation text reuse, clean-state message, failed-scan handling, README honesty; no blocking findings. Non-blocking: README "opens with" wording.
+- Landed verdict on work. Next review queue empty; next unchecked item P09-6.

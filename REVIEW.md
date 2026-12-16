@@ -597,7 +597,7 @@ The reviewer flips `**Review:**` to `approved` or `changes requested`, fills the
 - **Commit:** `5ed029e` — P09-5d: add prioritised fix-first remediation plan
 - **Scope:** API adds `RemediationStep` and derives `remediation_plan` from findings ordered high/medium/low using existing remediation text; report renders numbered "Fix first" steps (with clean-state message for no findings); README documents the plan; tests cover ordering, remediation text and empty state
 - **Checked by builder:** `ruff check api` (clean), `pytest -q` (33 passed) in `projects/09-securecheck`; `npm ci`, `npm run lint`, `npm run typecheck` in `web/` — all pass
-- **Review:** needed
+- **Review:** approved
 
-- **Reviewed:** —
-- **Verdict notes:** —
+- **Reviewed:** 16 Dec 2026
+- **Verdict notes:** Re-ran in `projects/09-securecheck`: fresh venv from `api/requirements.txt` + `requirements-dev.txt`, `python -m ruff check .` (clean), `python -m pytest -q` (33 passed) in `api/`; `npm ci`, `npm run lint`, `npm run typecheck`, `NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build` in `web/` — all pass, build emits `/scans/[id]` as a dynamic route. Read the diff (`5ed029e`) and the touched files: `build_remediation_plan` sorts findings by high/medium/low with a stable order, numbers steps 1..n and copies each finding's existing `remediation`/`severity`/`category`; `ScanDetail.remediation_plan` defaults to an empty list so old/partial payloads stay valid; the `FixFirst` component renders a numbered `<ol>` with `sr-only` step prefixes, reuses `severityClass`, and shows a clean-state message when there are no steps. The section is only rendered for completed scans (`FailedReport` handles failed runs), so a failed scan never claims "nothing to fix". Tests cover ordering, remediation text, and the empty plan. README sentence is honest. No secrets, synthetic data only, nothing outside the project folder, no `.github` changes; README voice clean. Approved, no blocking findings. Non-blocking: the README says the report "opens with" the plan, though the grade summary and the changes-since-previous section render above it.
