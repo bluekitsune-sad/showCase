@@ -59,6 +59,11 @@ function Findings({ findings }: { findings: Finding[] }) {
             <span className={severityClass(finding.severity)}>{finding.severity}</span>
           </div>
           <p className="finding__evidence">{finding.evidence}</p>
+          {finding.explanation ? (
+            <p className="finding__explanation">
+              <span>In plain English</span> {finding.explanation}
+            </p>
+          ) : null}
           <p className="finding__fix">
             <span>Fix</span> {finding.remediation}
           </p>

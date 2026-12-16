@@ -14,7 +14,7 @@ A small business owner has no idea whether their site is configured safely. Ente
 ## What it does
 
 - Prove you control a domain, then run a passive assessment.
-- Read a graded report: TLS, headers, cookies, DNS, dependency risk — each with severity and a fix.
+- Read a graded report: TLS, headers, cookies, DNS, dependency risk — each with severity and a fix, explained in plain English.
 - Download a PDF you could hand to a client.
 
 ## Acceptable use
@@ -115,6 +115,12 @@ Every request is a bounded read of a public endpoint, with a timeout, and a fail
 Each completed scan stores a 0–100 risk score where a higher number means more to fix. Every finding adds a weight by severity — high 25, medium 12, low 5 — capped at 100, so a report with one missing low-severity header stays low while a report with several high findings climbs quickly. The score maps to four bands: Low (0–14), Moderate (15–34), Elevated (35–59) and High (60–100).
 
 The header grade remains a narrow signal about the six browser security headers on the home page response. The risk score is the broader measure: it weighs findings from DNS, transport, cookies and public configuration as well. A failed scan has no score because it produced no findings.
+
+### Plain-English explanations
+
+Every finding carries a short explanation written for a non-technical owner: what the issue means, why it matters, and what to do. The default provider is a deterministic mock, so the demo explains the actual finding — its evidence and its fix — offline with no key and no spend. Each explanation is stored once per finding, so reopening a report shows the same text instead of regenerating it.
+
+Set `SECURECHECK_AI_PROVIDER=openai` and `SECURECHECK_AI_API_KEY` to use an OpenAI-compatible model instead. If that provider is unset, unreachable or errors, the service falls back to the deterministic explanation rather than leaving a finding unexplained.
 
 ### Dependency risk
 

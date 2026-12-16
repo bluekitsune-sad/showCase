@@ -17,6 +17,7 @@ from datetime import UTC, datetime
 from app.config import get_settings
 from app.db import connect
 from app.schemas import Check, Finding, ScanDetail
+from app.services import explanations
 from app.services.verification import ensure_public
 
 HEADERS: tuple[tuple[str, str, str, str], ...] = (
@@ -716,6 +717,8 @@ def run_scan(scan_id: str, domain: str) -> None:
             (now, now, scan_id),
         )
 
+    explanations.explain_scan(scan_id)
+
 
 def _check_row(row) -> Check:
     return Check(
@@ -730,7 +733,7 @@ def _check_row(row) -> Check:
     )
 
 
-def _finding_row(row) -> Finding:
+def _finding_row(row, explanation: str | None = None) -> Finding:
     return Finding(
         id=row["id"],
         scan_id=row["scan_id"],
@@ -741,6 +744,7 @@ def _finding_row(row) -> Finding:
         evidence=row["evidence"],
         remediation=row["remediation"],
         created_at=row["created_at"],
+        explanation=explanation,
     )
 
 
@@ -769,6 +773,7 @@ def get_scan_detail(scan_id: str) -> ScanDetail | None:
             """,
             (scan_id,),
         ).fetchall()
+    explanation_by_finding = explanations.get_explanations(scan_id)
     return ScanDetail(
         id=row["id"],
         target_id=row["target_id"],
@@ -781,5 +786,8 @@ def get_scan_detail(scan_id: str) -> ScanDetail | None:
         finished_at=row["finished_at"],
         error=row["error"],
         checks=[_check_row(check_row) for check_row in check_rows],
-        findings=[_finding_row(finding_row) for finding_row in finding_rows],
+        findings=[
+            _finding_row(finding_row, explanation_by_finding.get(finding_row["id"]))
+            for finding_row in finding_rows
+        ],
     )

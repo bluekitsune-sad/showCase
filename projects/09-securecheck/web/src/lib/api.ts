@@ -78,6 +78,7 @@ export type Finding = {
   evidence: string;
   remediation: string;
   created_at: string;
+  explanation: string | null;
 };
 
 export type ScanDetail = Scan & {

@@ -87,6 +87,7 @@ class Finding(BaseModel):
     evidence: str
     remediation: str
     created_at: str
+    explanation: str | None = None
 
 
 class ScanDetail(Scan):

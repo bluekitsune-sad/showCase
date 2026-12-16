@@ -8,8 +8,8 @@ role: builder
 run: 49688157912
 item: P09-5b
 branch: opencode/todo-49688157912-p09-5b
-phase: implementing
-updated: 16 Dec 2026, 00:00 UTC
-next: add explanations service, persist per finding, render on report
+phase: committed
+updated: 16 Dec 2026, 01:02 UTC
+next: mark P09-5b done and request review
 notes: mock provider default, real provider opt-in via env
 ```
