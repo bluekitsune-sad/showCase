@@ -113,4 +113,4 @@ MIT — see [LICENSE](LICENSE). Use the code, learn from it, build on it.
 [github.com/bluekitsune-sad](https://github.com/bluekitsune-sad) — open an issue on any project if you want to talk about building something similar.
 
 <!-- last-updated -->
-_Last updated: 14 December 2026, 22:07 UTC._
+_Last updated: 16 December 2026, 01:03 UTC._

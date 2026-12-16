@@ -595,3 +595,9 @@ _No sessions logged yet._
 - P09-4 seeded dependency report verified (5 packages, 5 findings); empty/malformed 400, oversize 413, unknown report 404 reachable via list/get.
 - P09-5a: score stored only on completed scans, band thresholds pinned by tests; failed/pending scans render no score.
 - Landed verdicts on work. Next review queue empty; next unchecked item P09-5b.
+
+## 16 Dec 2026, 01:03 UTC · builder · run 49688157912
+- Batch: 1 item (P09-5b).
+- P09-5b built, commit 79b9322, handed to review: per-finding plain-English explanations from a deterministic mock provider (default), persisted in `finding_explanations`, shown on the report, with an OpenAI-compatible provider opt-in and mock fallback.
+- Ran in `projects/09-securecheck`: `pip install -r api/requirements-dev.txt`, `python -m ruff check .` (clean), `python -m pytest -q` (26 passed) in `api/`; `npm install`, `npm run lint`, `npm run typecheck` in `web/` — all pass.
+- Landed on work (fast-forward to 6404d2f). Next unchecked item: P09-5c.
